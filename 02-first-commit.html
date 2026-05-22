@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2편 · 첫 저장소, 첫 commit — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-gold-500);
+    --chapter-accent-soft: var(--rm-gold-100);
+  }
+
+  /* Three-step cycle */
+  .cycle {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr 60px 1fr;
+    align-items: center;
+    gap: 0;
+  }
+  .cycle .step {
+    background: #fff;
+    border: 1.5px solid var(--border-default);
+    border-radius: 20px;
+    padding: 36px 32px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .cycle .step .badge {
+    font-family: 'Geist', sans-serif;
+    color: var(--chapter-accent);
+    font-size: 22px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .cycle .step .name {
+    font-size: 48px;
+    color: var(--rm-green-900);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 14px;
+    font-family: 'Geist', sans-serif;
+  }
+  .cycle .step .desc {
+    font-size: 22px;
+    color: var(--fg-2);
+    line-height: 1.4;
+  }
+  .cycle .arrow {
+    font-size: 48px;
+    color: var(--rm-gold-600);
+    text-align: center;
+    font-family: 'Geist', sans-serif;
+    font-weight: 300;
+  }
+
+  /* GitHub repo creation form mock */
+  .repo-form {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border-default);
+    padding: 36px 40px;
+    box-shadow: var(--shadow-md);
+    font-family: 'Geist', sans-serif;
+  }
+  .repo-form h5 {
+    margin: 0 0 28px;
+    font-size: 24px;
+    color: var(--rm-text-primary);
+    font-weight: 600;
+  }
+  .repo-form .row { margin-bottom: 22px; }
+  .repo-form .row label {
+    display: block;
+    font-size: 18px;
+    color: var(--rm-text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .repo-form .row label .req { color: #cf222e; }
+  .repo-form .row .field {
+    background: #f6f8fa;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    color: var(--rm-text-primary);
+  }
+  .repo-form .row .field.username {
+    color: var(--rm-text-muted);
+    background: #f0f0f0;
+  }
+  .repo-form .check {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background: #fff;
+    margin-bottom: 14px;
+    font-size: 22px;
+  }
+  .repo-form .check .box {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 2px solid #57606a;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .repo-form .check.on .box {
+    background: var(--rm-green-600);
+    border-color: var(--rm-green-600);
+    color: #fff;
+    font-weight: 700;
+  }
+  .repo-form .check.on { border-color: var(--rm-green-300); background: var(--rm-green-50); }
+  .repo-form .button {
+    background: #1f883d;
+    color: #fff;
+    padding: 14px 26px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 10px;
+  }
+
+  /* GitHub Desktop sidebar mock */
+  .ghd-mock {
+    background: #f4f4f7;
+    border-radius: 12px;
+    border: 1px solid var(--border-default);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    font-family: 'Geist', sans-serif;
+  }
+  .ghd-mock .topbar {
+    background: #2c2e32;
+    color: #fff;
+    padding: 14px 20px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .ghd-mock .topbar .dots span {
+    display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px;
+  }
+  .ghd-mock .topbar .dots :nth-child(1) { background: #ff5f57; }
+  .ghd-mock .topbar .dots :nth-child(2) { background: #febc2e; }
+  .ghd-mock .topbar .dots :nth-child(3) { background: #28c840; }
+  .ghd-mock .topbar .title { font-size: 16px; color: rgba(255,255,255,0.7); }
+
+  .ghd-mock .ghd-row {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    min-height: 320px;
+  }
+  .ghd-mock .left {
+    background: #fff;
+    border-right: 1px solid var(--border-default);
+    padding: 18px;
+  }
+  .ghd-mock .left .label {
+    font-size: 14px;
+    color: var(--rm-text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .ghd-mock .changed-file {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    background: var(--rm-ivory-warm);
+    margin-bottom: 8px;
+  }
+  .ghd-mock .changed-file .dot {
+    width: 14px; height: 14px; border-radius: 50%; background: var(--rm-gold-500);
+  }
+  .ghd-mock .commit-area {
+    margin-top: 16px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .ghd-mock .commit-area .row {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-default);
+    background: #fff;
+    font-size: 16px;
+    color: var(--rm-text-secondary);
+  }
+  .ghd-mock .commit-area .row .v {
+    color: var(--rm-text-primary);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+  .ghd-mock .commit-area .row.summary .v {
+    color: var(--rm-green-800);
+    font-weight: 600;
+  }
+  .ghd-mock .commit-btn {
+    background: var(--rm-green-700);
+    color: #fff;
+    text-align: center;
+    padding: 14px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .ghd-mock .right {
+    padding: 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    background: #fafbfc;
+  }
+  .ghd-mock .right .diff-add {
+    background: #e6ffec;
+    color: #1f883d;
+    border-left: 3px solid #1f883d;
+    padding: 6px 14px;
+    font-weight: 500;
+    border-radius: 0;
+  }
+  .ghd-mock .right .diff-context {
+    color: var(--rm-text-secondary);
+    padding: 6px 14px;
+  }
+
+  /* Push button banner */
+  .push-banner {
+    background: var(--rm-green-50);
+    border: 1.5px solid var(--rm-green-300);
+    border-radius: 12px;
+    padding: 22px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    font-family: 'Geist', sans-serif;
+  }
+  .push-banner .left {
+    font-size: 22px;
+    color: var(--rm-green-800);
+    font-weight: 600;
+  }
+
+  .pgm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+  }
+  .pgm .col {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .pgm .col h5 {
+    font-size: 24px;
+    margin: 0 0 18px;
+    color: var(--rm-green-900);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .pgm .col.bad h5 .ico {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: #fef0f0; color: #cf222e;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px; font-family: 'Geist', sans-serif; font-weight: 700;
+  }
+  .pgm .col.good h5 .ico {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: var(--rm-green-50); color: var(--rm-green-700);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 22px; font-family: 'Geist', sans-serif; font-weight: 700;
+  }
+  .pgm code {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    border-radius: 6px;
+  }
+  .pgm .col.bad code { background: #fef0f0; color: #6e3c3a; }
+  .pgm .col.good code { background: var(--rm-green-50); color: var(--rm-green-800); }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"오늘은 진짜 무언가가 생기는 첫 편입니다. 3분만에 첫 저장소 만들고, 3분만에 첫 commit 만들 거예요. 나머지 9분은 ‘방금 한 일이 어떤 의미인지’ 설명하는 시간이에요. 영상 끝나면 GitHub 페이지 캡처해서 친구한테 자랑하셔도 됩니다.",
+"오늘 외울 흐름은 딱 세 단계예요. 수정, commit, push. 이게 Git 사용의 90%입니다. 오늘 한 번 끝까지 가보면, 앞으로 모든 작업이 이 흐름의 반복이라는 걸 자연스럽게 느끼실 거예요.",
+"먼저 GitHub.com에서 새 저장소를 만들 거예요. 2.1 단계, 3분 안에 끝납니다.",
+"github.com에 로그인된 상태로 접속하시고, 오른쪽 위 + 아이콘 누르면 New repository 메뉴가 보입니다. 이름은 my-first-repo로 추천드려요. 본인이 원하는 이름도 좋아요. Description은 ‘Git GitHub 강의 1번째 저장소’ 같은 거. 선택입니다. Public 선택하시고, 그 다음이 중요한데, ‘Add a README file’ 체크박스를 꼭 체크해 주세요. 이거 안 하면 빈 저장소가 만들어져요. 나머지 옵션은 그대로 두고 초록 Create repository.",
+"잘 됐는지 확인은 새 페이지로 이동했는지 보시면 돼요. 주소가 github.com/내username/my-first-repo 형태로 되고, 가운데 큰 박스에 README.md 한 줄이 보이면 성공. 우측 상단에 ‘Code’ 라는 초록 버튼도 보입니다. ‘Repository name already exists’ 메시지가 나오면 본인 계정에 같은 이름이 있다는 뜻이니까 뒤에 숫자 하나 붙이세요. README가 안 만들어지면 체크박스 못 본 거니까, repo 페이지로 가서 ‘Add a README file’ 링크 클릭해서 추가하시면 됩니다.",
+"두 번째 단계, GitHub Desktop으로 내 컴퓨터에 가져오기. 이걸 clone이라고 부릅니다. 비유로 설명드리면 — GitHub에 올라간 폴더를 내 컴퓨터로 복사하는 것. Google Drive 다운로드랑 비슷한데, 차이는 시간 기록까지 같이 따라온다는 점이에요.",
+"GitHub Desktop 실행하시고, File 메뉴에서 Clone repository 누르세요. 단축키는 Ctrl Shift O 입니다. 상단 탭에서 GitHub.com 선택하시면 본인 repo 목록이 쭉 나오는데, 거기서 방금 만든 my-first-repo 클릭. Local path는 본인 컴퓨터에서 저장할 위치인데, 자동 제안되는 경로 — 보통 Documents 안의 GitHub 폴더 — 가 좋아요. Clone 클릭하면 끝.",
+"잘 됐는지 확인은 GitHub Desktop 메인 화면이 clone된 repo 화면으로 바뀝니다. 상단에 Current repository: my-first-repo. 왼쪽 패널에 ‘No local changes’가 보이면 정상이에요. 파일 탐색기로 가서 Documents의 GitHub 폴더 들어가보면 my-first-repo 폴더가 생겼고 그 안에 README.md 파일이 있을 거예요.",
+"세 번째 단계, README 수정. 이게 첫 변경입니다. GitHub Desktop 가운데 ‘Open the repository in your external editor’ 누르시면 본인 컴퓨터에 설치된 코드 에디터로 열려요. 아니면 그냥 파일 탐색기에서 README.md 더블클릭하시면 메모장이나 TextEdit으로 열립니다. 둘 다 OK.",
+"파일 내용은 처음에 # my-first-repo 한 줄만 있을 거예요. 그 아래에 한 줄 추가하세요. ‘안녕하세요, 처음 만든 저장소입니다!’ 그리고 Ctrl S 또는 Cmd S로 저장. 어떤 에디터로 열어야 할지 막히시면 Claude한테 부탁하세요. ‘저는 GitHub Desktop 막 설치한 학생이에요. README.md 파일 편집하려는데 어떤 프로그램으로 열면 좋을까요. Windows Mac 둘 다 알려주세요.’ 보통 VS Code 아니면 메모장 추천해 줍니다.",
+"네 번째이자 오늘의 핵심, commit과 push. commit은 이 순간의 사진을 찍는 것. push는 그 사진을 GitHub 클라우드에 올리는 것이에요. GitHub Desktop으로 돌아오시면 왼쪽 패널에 변경된 파일 1개가 빨강 초록색으로 표시되어 있을 거예요. 왼쪽 아래 Summary 칸에 한국어로 ‘첫 인사 추가’ 라고 적으세요. 동사 형태로 쓰는 게 좋아요. ‘추가’, ‘수정’, ‘삭제’. Description은 선택이지만 한 줄 적어두면 미래의 내가 좋아해요.",
+"파란 ‘Commit to main’ 버튼 누르면 commit 완료. 그 다음 화면 상단에 ‘Push origin’ 버튼이 새로 나타나요. 그거 누르면 1초에서 3초 정도 후에 사라집니다. 그게 push 완료 신호. 이제 GitHub 클라우드에 올라간 거예요.",
+"잘 됐는지 확인은 브라우저로 가서 github.com 본인 repo URL 새로고침. README 내용에 방금 추가한 ‘안녕하세요’ 줄이 보이면 성공입니다. README 위 줄에 commit 메시지 ‘첫 인사 추가’가 보이고, ‘less than a minute ago’ 같은 시간 표시. 우측에 commit 개수가 표시돼요. 이게 본인이 GitHub에 올린 ‘첫 사진’입니다.",
+"방금 한 일을 정리하면 다섯 단계예요. GitHub.com에 새 저장소 만들었음 — 원격이에요. 그 저장소를 내 컴퓨터로 복사했음 — 로컬. 로컬에서 파일 수정. 변경사항에 이름표 붙임 — 그게 commit. commit을 원격으로 올림 — 그게 push. 앞으로 매번 이 순환을 반복하실 겁니다.",
+"마지막으로 commit message에 대해 한 마디. 1년 후 본인이 봤을 때 ‘무엇이 바뀌었는지’ 알기 위해 commit message를 잘 써야 해요. 나쁜 예시는 ‘수정’, ‘변경’, ‘asdf’. 좋은 예시는 ‘첫 인사 추가’, ‘오타 수정’, ‘프로필 사진 변경’. 미래의 내가 본인한테 고마워할 디테일이에요.",
+"오늘 끝났습니다. 매일 commit 한 개씩만 해도 1년이면 365개. 작은 무언가 365개를 만든 거예요. 다음 편에서는 GitHub 프로필에 자기소개를 띄우는 신기한 트릭을 배웁니다. URL 한 줄로 명함이 되는 거. 그럼 3편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">02편 · 첫 실습</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 02 · First Commit</span>
+      <h1 class="deck-title">첫 저장소,<br>첫 <span style="color: var(--rm-gold-400);">commit</span></h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">Git 사용의 90%는 <em style="color: var(--rm-gold-300); font-style: normal;">수정 → commit → push</em>.<br>오늘 그 세 단계를 처음 끝까지 갑니다.</p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">repo 1 · commit 1</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">실습 시간</div><div style="font-size: 36px; color: #fff; font-weight: 600;">6분</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-gold-400); letter-spacing: -0.04em;">02</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The Cycle -->
+<section class="slide-tint" data-label="01 오늘의 흐름">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 외울 흐름</span>
+    <span class="brand">02 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Git 사용의 90%</span>
+      <h2 class="h2" style="margin-top: 20px;">수정 → commit → push.<br>이 세 단계를 평생 반복합니다.</h2>
+    </div>
+    <div style="align-self: center;">
+      <div class="cycle">
+        <div class="step">
+          <div class="badge">Step 1</div>
+          <div class="name">수정</div>
+          <div class="desc">파일 한 줄 바꾸기.<br>로컬에서.</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="badge">Step 2</div>
+          <div class="name">commit</div>
+          <div class="desc">이 순간의 <strong>사진을 찍기</strong>.<br>이름표(메시지)와 함께.</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="step">
+          <div class="badge">Step 3</div>
+          <div class="name">push</div>
+          <div class="desc">사진을 <strong>GitHub 클라우드</strong>에 올리기.</div>
+        </div>
+      </div>
+      <p class="lead" style="text-align: center; margin-top: 48px; font-size: 30px; color: var(--rm-gold-700);">오늘 한 번 끝까지 가보면, 앞으로 모든 작업이 이 흐름의 반복.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2.1 새 저장소 ═══════ -->
+<section class="slide-section" data-label="02 2.1 · 새 저장소">
+  <div class="slide-chrome-top">
+    <span class="ch">2.1 · 새 저장소 · 3분</span>
+    <span class="brand">03 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 2.1 · GitHub.com</span>
+    <h1 class="deck-title" style="margin-top: 32px;">새 저장소 만들기</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1200px; font-size: 36px;">GitHub.com에서 단 한 번의 클릭으로 — 그러나 <em style="color: var(--rm-gold-400); font-style: normal;">README 체크박스 하나가 핵심.</em></p>
+  </div>
+</section>
+
+<!-- 4. 2.1 지금 할 일 -->
+<section class="slide-tint" data-label="03 2.1 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">2.1 지금 할 일</span>
+    <span class="brand">04 / 15</span>
+  </div>
+  <div class="col-asymm-l" style="height: 100%; align-items: center;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 16px; margin-bottom: 32px; font-size: 52px;">+ 아이콘 → New repository.</h2>
+      <ol class="ord">
+        <li><span class="tag">github.com</span> 로그인 상태로 접속</li>
+        <li>오른쪽 위 <span class="kbd">+</span> → <strong style="color: var(--rm-green-900);">New repository</strong></li>
+        <li>이름·Public·README 체크 입력 (→)</li>
+        <li>초록 <strong style="color: var(--rm-green-900);">Create repository</strong></li>
+      </ol>
+    </div>
+    <div class="repo-form">
+      <h5>Create a new repository</h5>
+      <div class="row">
+        <label>Owner / Repository name <span class="req">*</span></label>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <div class="field username">jisoo-kim-2026 /</div>
+          <div class="field" style="flex:1; border-color: var(--rm-green-500); color: var(--rm-green-800); background: var(--rm-green-50);">my-first-repo</div>
+        </div>
+      </div>
+      <div class="row">
+        <label>Description</label>
+        <div class="field" style="font-family: 'Pretendard';">Git/GitHub 강의 1번째 저장소</div>
+      </div>
+      <div class="check on" style="border-color: var(--rm-green-300);">
+        <span class="box">●</span>
+        <div><div style="font-weight: 600;">Public</div><div style="font-size: 16px; color: var(--rm-text-muted);">누구나 보고 fork 가능</div></div>
+      </div>
+      <div class="check on">
+        <span class="box">✓</span>
+        <div><div style="font-weight: 700; color: var(--rm-green-800);">Add a README file ← 중요!</div><div style="font-size: 16px; color: var(--rm-text-muted);">반드시 체크하세요</div></div>
+      </div>
+      <div class="button">Create repository</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 2.1 확인 + 안 되면 -->
+<section class="slide-white" data-label="04 2.1 · 확인/안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">2.1 확인 / 안 되면</span>
+    <span class="brand">05 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4 · 확인 · 안 되면</span>
+      <h2 class="h2" style="margin-top: 20px;">repo 페이지로 이동했으면 성공.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 26px;">
+          <li>주소: <span class="tag">github.com/&lt;username&gt;/my-first-repo</span></li>
+          <li>가운데 큰 박스에 <span class="tag">README.md</span> 한 줄 내용</li>
+          <li>우측 상단에 초록색 <strong>Code</strong> 버튼</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td>“Repository name already exists”</td><td>본인 계정에 같은 이름 → 숫자 추가 (<code>my-first-repo-2</code>)</td></tr>
+            <tr><td>README가 없음</td><td>repo 페이지 → <strong>Add a README file</strong> 링크</td></tr>
+            <tr><td>영어 UI 어려움</td><td>Chrome 우클릭 → 한국어로 번역</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2.2 clone ═══════ -->
+<section class="slide-section" data-label="05 2.2 · clone">
+  <div class="slide-chrome-top">
+    <span class="ch">2.2 · clone · 3분</span>
+    <span class="brand">06 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 7fr 5fr; gap: 80px; align-items: center; height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 2.2 · GitHub Desktop</span>
+      <h1 class="deck-title" style="margin-top: 24px;">내 컴퓨터에 가져오기 — <span style="color: var(--rm-gold-400);">clone</span></h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1000px; font-size: 32px;">clone = GitHub에 올라간 폴더를 내 컴퓨터로 <strong style="color: var(--rm-gold-300);">시간 기록까지 같이</strong> 복사.</p>
+    </div>
+    <div class="pull-quote" style="font-size: 36px; padding-left: 40px;">Google Drive 다운로드랑 비슷한데, 시간이 함께 옵니다.</div>
+  </div>
+</section>
+
+<!-- 7. 2.2 지금 할 일 -->
+<section class="slide-tint" data-label="06 2.2 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">2.2 지금 할 일</span>
+    <span class="brand">07 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">6단계 — GitHub Desktop만 사용.</h2>
+    </div>
+    <div class="col-2-tight">
+      <ol class="ord tight">
+        <li>GitHub Desktop 실행</li>
+        <li><strong>File → Clone repository...</strong><br><span class="small">또는 <span class="kbd">Ctrl/⌘ + ⇧ + O</span></span></li>
+        <li>상단 탭 <strong>GitHub.com</strong> 선택</li>
+      </ol>
+      <ol class="ord tight" style="counter-reset: step 3;">
+        <li>목록에서 <span class="tag">my-first-repo</span> 클릭</li>
+        <li><strong>Local path</strong> 지정 (자동 제안 OK)</li>
+        <li>초록 <strong>Clone</strong> 클릭</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 2.2 확인 + 안 되면 -->
+<section class="slide-white" data-label="07 2.2 · 확인/안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">2.2 확인 / 안 되면</span>
+    <span class="brand">08 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">GitHub Desktop 화면이 repo 화면으로 바뀜.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 26px;">
+          <li>상단: <strong>Current repository: my-first-repo</strong></li>
+          <li>왼쪽 패널: <em>“No local changes”</em> (정상)</li>
+          <li>파일 탐색기: <span class="tag">Documents/GitHub/my-first-repo</span> 안에 README.md 존재</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td>repo 목록에 안 보임</td><td>로그인 안 됨 → File → Options → Accounts → Sign in</td></tr>
+            <tr><td>“Permission denied”</td><td>다른 계정 → 재로그인</td></tr>
+            <tr><td>Local path 입력 못 함</td><td>Documents 안에 새 폴더 먼저 만들기</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2.3 README 수정 ═══════ -->
+<section class="slide-tint" data-label="08 2.3 · README 수정">
+  <div class="slide-chrome-top">
+    <span class="ch">2.3 · README 수정 · 3분</span>
+    <span class="brand">09 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 2.3 · 첫 변경</span>
+      <h2 class="h2" style="margin-top: 20px;">README.md 열기 → 한 줄 추가 → 저장.</h2>
+    </div>
+    <div class="col-asymm-r" style="align-self: center;">
+      <ol class="ord">
+        <li>GitHub Desktop 가운데 <strong>“Open the repository in your external editor”</strong><br><span class="small">또는 파일 탐색기에서 <span class="tag">README.md</span> 더블클릭</span></li>
+        <li>아래 파일 내용을 (→) 처럼 한 줄 추가</li>
+        <li><span class="kbd">Ctrl/⌘ + S</span> 저장</li>
+      </ol>
+      <div>
+        <div style="font-size: 22px; color: var(--rm-text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; font-weight: 600;">README.md — before / after</div>
+        <pre class="code sm" style="font-size: 24px;"><span class="c-com"># Before</span>
+<span style="color: #e8eee9;"># my-first-repo</span>
+
+<span class="c-com"># After (저장 후)</span>
+<span style="color: #e8eee9;"># my-first-repo</span>
+<span class="diff-add">+ </span>
+<span class="diff-add">+ 안녕하세요, 처음 만든 저장소입니다! 🌱</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. 2.3 Claude 부탁 + 확인 -->
+<section class="slide-white" data-label="09 2.3 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">2.3 Claude / 확인</span>
+    <span class="brand">10 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 + 3 / 4 · Claude 부탁 · 확인</span>
+      <h2 class="h2" style="margin-top: 20px;">편집기 추천 막힐 때 — Claude에게.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="prompt" style="font-size: 26px;">
+<span class="label">▶ Prompt for Claude</span>
+저는 GitHub Desktop을 막 설치한 학생이에요.
+README.md 파일을 편집하려는데
+어떤 프로그램으로 열면 좋을까요?
+
+조건:
+- Windows / Mac <strong style="color: var(--rm-gold-700);">둘 다</strong> 알려 주세요
+- <strong style="color: var(--rm-gold-700);">무거운 프로그램은 싫고</strong>,
+  처음 쓰는 사람이 헤매지 않을 것으로요.</div>
+      <div class="card green" style="padding: 36px;">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <p class="body" style="margin: 0 0 16px; font-size: 26px;">GitHub Desktop으로 돌아오면:</p>
+        <ul class="bul" style="font-size: 26px; gap: 14px;">
+          <li>왼쪽 패널에 변경된 파일이 <em style="color: #1f883d;">빨강/초록</em>으로 표시</li>
+          <li>상단에 <strong>“1 changed file”</strong> 메시지</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 2.4 commit + push ═══════ -->
+<section class="slide-section" data-label="10 2.4 · commit + push">
+  <div class="slide-chrome-top">
+    <span class="ch">2.4 · commit + push · 3분 ★</span>
+    <span class="brand">11 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 2.4 · 오늘의 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">Commit + Push</h1>
+    <div class="col-2-tight" style="margin-top: 48px; max-width: 1500px;">
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 36px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 28px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 14px;">commit ·</div>
+        <div style="color: #fff; font-size: 32px; line-height: 1.4;">이 순간의 <strong style="color: var(--rm-gold-300);">사진을 찍는다.</strong></div>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 16px; padding: 36px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 28px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 14px;">push ·</div>
+        <div style="color: #fff; font-size: 32px; line-height: 1.4;">그 사진을 <strong style="color: var(--rm-gold-300);">GitHub 클라우드</strong>에 올린다.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 2.4 지금 할 일 with mock -->
+<section class="slide-tint" data-label="11 2.4 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">2.4 지금 할 일</span>
+    <span class="brand">12 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">GitHub Desktop 왼쪽 아래 → Summary → Commit → Push.</h2>
+    </div>
+    <div class="col-asymm-r" style="gap: 56px;">
+      <ol class="ord tight">
+        <li>Summary 칸에 한국어로 <span class="tag">첫 인사 추가</span></li>
+        <li>(선택) Description 한 줄</li>
+        <li>파란 <strong>Commit to main</strong> 클릭</li>
+        <li>상단 <strong>Push origin</strong> 클릭</li>
+        <li>1~3초 후 push 사라짐 = 완료</li>
+      </ol>
+      <div class="ghd-mock">
+        <div class="topbar"><div class="dots"><span></span><span></span><span></span></div><div class="title">GitHub Desktop — my-first-repo</div></div>
+        <div class="ghd-row">
+          <div class="left">
+            <div class="label">1 changed file</div>
+            <div class="changed-file"><span class="dot"></span>README.md</div>
+            <div class="commit-area">
+              <div class="row summary"><div>Summary <span style="color: #cf222e;">(required)</span></div><div class="v">첫 인사 추가</div></div>
+              <div class="row"><div>Description</div><div class="v" style="font-size: 14px; color: var(--rm-text-muted);">README에 환영 문구 1줄</div></div>
+            </div>
+            <div class="commit-btn">Commit to main</div>
+          </div>
+          <div class="right">
+            <div class="diff-context"># my-first-repo</div>
+            <div class="diff-add">+ </div>
+            <div class="diff-add">+ 안녕하세요, 처음 만든 저장소입니다! 🌱</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. 2.4 확인 -->
+<section class="slide-white" data-label="12 2.4 · 확인">
+  <div class="slide-chrome-top">
+    <span class="ch">2.4 잘 됐는지 확인</span>
+    <span class="brand">13 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4 · 확인 · 안 되면</span>
+      <h2 class="h2" style="margin-top: 20px;">브라우저에서 새로고침 → 변경 보임.</h2>
+    </div>
+    <div class="col-asymm-r">
+      <div>
+        <div class="window" style="margin-bottom: 28px;">
+          <div class="window-bar"><div class="dots"><span></span><span></span><span></span></div>github.com/jisoo-kim-2026/my-first-repo</div>
+          <div class="window-body" style="padding: 32px;">
+            <div style="font-size: 28px; font-weight: 700; color: var(--rm-text-primary); margin-bottom: 8px;"># my-first-repo</div>
+            <div style="font-size: 24px; color: var(--rm-text-secondary); margin-bottom: 24px;">안녕하세요, 처음 만든 저장소입니다! 🌱</div>
+            <div class="gold-rule" style="margin: 16px 0;"></div>
+            <div style="display:flex; align-items:center; gap: 14px; font-size: 20px; color: var(--rm-text-muted);">
+              <span style="display:inline-block; width: 28px; height: 28px; border-radius: 50%; background: var(--rm-green-200);"></span>
+              <span style="color: var(--rm-text-primary); font-weight: 600;">jisoo-kim-2026</span>
+              <span style="font-family: 'JetBrains Mono';">첫 인사 추가</span>
+              <span style="margin-left: auto;">less than a minute ago</span>
+              <span style="background: var(--rm-ivory-warm); padding: 4px 12px; border-radius: 999px; font-size: 18px;">1 commit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td>Push 버튼이 안 보임</td><td>commit 안 됨 → Summary 입력 후 다시</td></tr>
+            <tr><td>Push 후 에러</td><td>인증 만료 → Options → Accounts → 재로그인</td></tr>
+            <tr><td>“non-fast-forward”</td><td>Pull origin 먼저 → Push</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. 정리 — 방금 일어난 일 -->
+<section class="slide-tint" data-label="13 정리 · 5단계">
+  <div class="slide-chrome-top">
+    <span class="ch">방금 일어난 일</span>
+    <span class="brand">14 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">정리 · 3분</span>
+      <h2 class="h2" style="margin-top: 20px;">방금 한 5단계 — 평생 반복할 흐름.</h2>
+    </div>
+    <div class="col-asymm-r" style="align-items: center;">
+      <ol class="ord">
+        <li><strong style="color: var(--rm-green-900);">GitHub.com에 새 폴더(저장소)</strong> 만들었음 → <span style="color: var(--rm-gold-700);">원격</span></li>
+        <li>그 폴더를 <strong style="color: var(--rm-green-900);">내 컴퓨터로 복사</strong>했음 → <span style="color: var(--rm-gold-700);">로컬</span></li>
+        <li>로컬에서 <strong style="color: var(--rm-green-900);">파일 수정</strong> → 변경사항</li>
+        <li>변경사항에 <strong style="color: var(--rm-green-900);">이름표 붙임</strong> → <span style="color: var(--rm-gold-700);">commit</span></li>
+        <li>commit을 <strong style="color: var(--rm-green-900);">원격으로 올림</strong> → <span style="color: var(--rm-gold-700);">push</span></li>
+      </ol>
+      <div class="pgm" style="grid-template-columns: 1fr;">
+        <div class="col bad">
+          <h5><span class="ico">×</span>나쁜 commit message</h5>
+          <code>수정</code>
+          <code>변경</code>
+          <code>asdf</code>
+        </div>
+        <div class="col good">
+          <h5><span class="ico">✓</span>좋은 commit message</h5>
+          <code>첫 인사 추가</code>
+          <code>오타 수정</code>
+          <code>프로필 사진 변경</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Checklist / next -->
+<section class="slide-section" data-label="14 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">15 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">2편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">매일 commit 1개 × 365일 = <em style="color: var(--rm-gold-400); font-style: normal;">작은 결과물 365개.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list" style="color: rgba(255,255,255,0.9);">
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">GitHub.com에서 새 repository 만들기 (README ✓)</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">GitHub Desktop으로 본 컴퓨터에 clone</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">README.md 수정 → Commit → Push</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">브라우저에서 변경 확인</span></li>
+      </ul>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 36px; align-self: end; display: flex; gap: 24px; align-items: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-500); color: var(--rm-green-950); font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 4px;">03편 · 마크다운 자기소개</div>
+          <div style="font-size: 22px; color: rgba(255,255,255,0.7);">URL 한 줄로 명함이 되는 트릭.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

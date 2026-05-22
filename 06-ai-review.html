@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>6편 · AI에게 코드 리뷰 시키기 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-gold-600);
+    --chapter-accent-soft: var(--rm-gold-100);
+  }
+
+  /* Diff view */
+  .diff-view {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .diff-view .head {
+    background: #f6f8fa;
+    padding: 14px 22px;
+    font-size: 16px;
+    color: var(--rm-text-muted);
+    border-bottom: 1px solid var(--border-default);
+    font-family: 'Geist', sans-serif;
+  }
+  .diff-view .row { padding: 4px 22px; }
+  .diff-view .row.add { background: #e6ffec; color: #1f883d; border-left: 3px solid #1f883d; }
+  .diff-view .row.del { background: #ffebe9; color: #cf222e; border-left: 3px solid #cf222e; }
+  .diff-view .row.ctx { color: var(--rm-text-secondary); }
+  .diff-view .row .ln { display: inline-block; width: 32px; color: var(--rm-text-muted); }
+
+  /* Claude review response */
+  .review-box {
+    background: #fff;
+    border: 1.5px solid var(--rm-gold-300);
+    border-radius: 14px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .review-box .author {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .review-box .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--rm-gold-600); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 20px;
+    font-family: 'Geist', sans-serif;
+  }
+  .review-box .name { font-weight: 700; color: var(--rm-text-primary); font-size: 20px; }
+  .review-box .time { font-size: 16px; color: var(--rm-text-muted); }
+  .review-box h4 {
+    margin: 16px 0 8px;
+    color: var(--rm-green-900);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .review-box h4:first-child { margin-top: 0; }
+  .review-box p { margin: 0 0 8px; font-size: 20px; color: var(--rm-text-secondary); line-height: 1.55; }
+  .review-box ul, .review-box ol { padding-left: 24px; margin: 0 0 10px; }
+  .review-box li { font-size: 19px; color: var(--rm-text-secondary); line-height: 1.55; margin-bottom: 4px; }
+  .review-box strong { color: var(--rm-green-900); }
+
+  /* Copilot icon button */
+  .copilot-btn {
+    background: linear-gradient(135deg, #6f42c1, #4f2a91);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 20px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Geist', sans-serif;
+  }
+
+  /* AI use comparison table */
+  .ai-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .ai-compare > div {
+    border-radius: 16px;
+    padding: 32px;
+    border: 1.5px solid;
+  }
+  .ai-compare .bad {
+    background: #fef0f0;
+    border-color: #f1c5c5;
+  }
+  .ai-compare .good {
+    background: var(--rm-green-50);
+    border-color: var(--rm-green-300);
+  }
+  .ai-compare h5 {
+    margin: 0 0 18px;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .ai-compare .bad h5 { color: #a04141; }
+  .ai-compare .good h5 { color: var(--rm-green-800); }
+  .ai-compare h5 .label {
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.05);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+  }
+  .ai-compare .item {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    border-radius: 8px;
+    line-height: 1.45;
+  }
+  .ai-compare .bad .item { background: #fff; color: #6e3c3a; }
+  .ai-compare .good .item { background: #fff; color: var(--rm-green-800); }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"오늘은 AI를 친구로 만드는 법을 배웁니다. 답을 주는 친구가 아니라 내 글을 검토해 주는 친구로요. AI 답을 그대로 베끼면 실력이 늘지 않지만, AI한테 내 글을 검토 부탁하면 그 자체가 학습입니다. 오늘이 끝나면 내 PR에 AI 리뷰 코멘트와 그에 따른 추가 commit이 생깁니다.",
+"오늘 사용할 PR은 5편에서 만든 ‘자기소개 v2’ PR이에요. 이미 머지했어도 괜찮습니다. 머지된 PR도 다시 볼 수 있고요. 새 PR을 또 만들어도 OK. 그러니까 새 PR이 필요하시면 main에서 새 branch — fix 슬래시 about-typo 같은 — 만드시고 README 한두 줄 수정, commit, push, PR 생성. 5편 패턴 그대로 한 번 더 반복하시면 됩니다. 오늘의 목적은 ‘PR 만들기’가 아니라 ‘AI가 어떻게 리뷰하느냐’이니까요.",
+"이제 핵심 단계로 갑니다. Claude에게 PR diff 리뷰 요청. 6.2 단계, 6분 잡고 들어갑니다.",
+"먼저 diff를 복사해야 해요. PR 페이지로 가서 ‘Files changed’ 탭 클릭. 그러면 빨강 초록으로 변경 내용이 표시됩니다. 빨강은 제거된 줄, 초록은 추가된 줄. 변경 내용 전체를 마우스 드래그로 선택하고 Ctrl C 또는 Cmd C로 복사.",
+"이제 Claude에게 부탁할 차례. 프롬프트가 좀 길지만 한 번 잘 만들어두면 평생 재활용할 수 있어요. ‘저는 GitHub Pull Request 변경 내용을 리뷰받고 싶어요. 저는 영어 교육 전공 학생이고 자기소개 README v2를 만들었어요. 초보자 입장에서 다음 4가지를 검토해 주세요.’ 그리고 4가지를 명확히 — 어색한 표현, 정보 균형, 마크다운 실수, 1에서 2가지 제안. 한국어로, 친근한 친구 톤으로. 마지막에 ‘아래는 변경 내용입니다’ 하고 복사한 diff 붙여넣기.",
+"Claude가 보통 이런 식으로 답을 줍니다. 잘된 점 두세 가지, 어색한 부분 두 개 정도, 정보 균형에 대한 코멘트, 그리고 제안 한두 가지. 친근하면서도 구체적으로요. 이걸 그대로 PR 코멘트로 붙일 거예요.",
+"PR Conversation 탭으로 가서 맨 아래 코멘트 입력칸. 마크다운으로 적습니다. 화살괄호 인용 표시로 ‘Claude 의견 — 리뷰 요청 결과’ 라고 prefix를 명확히 단 다음, Claude 답을 그대로 복붙. Comment 버튼 누르면 끝.",
+"이거 한 가지만 강조드릴게요. Claude 답을 그대로가 아니라 ‘AI 의견임을 명시’하는 게 정직한 매너입니다. 다른 사람이 봐도 ‘아 이건 AI 리뷰구나’ 알아볼 수 있게 prefix를 명확히 다세요. 본인 의견인 척하는 건 안 됩니다.",
+"6.3 단계는 옵션이에요. GitHub Copilot으로 리뷰. 학생 인증 + Copilot 활성화 다 됐을 때만 가능합니다. 아직 안 됐으면 이 섹션은 그냥 보고 넘어가세요. PR 페이지 오른쪽 위에 Copilot 아이콘이 있으면 활성화된 거고요. 클릭하면 자동으로 변경 사항 분석해서 인라인 코멘트를 만들어줍니다.",
+"VS Code에서도 Copilot Chat 사이드바에서 slash review 입력하시면 열려 있는 파일을 자동 리뷰해줍니다. slash explain은 선택한 부분을 왜 그렇게 썼는지 설명. 코딩 안 하셔도 README 같은 마크다운에도 잘 작동해요. Copilot UI는 자주 업데이트되니까 영상 시점과 다를 수 있다는 점 참고하세요.",
+"이제 6.4 단계. 리뷰 받은 후 1개 항목 수정. 핵심 — AI 리뷰의 모든 항목을 그대로 따르지 마세요. 본인이 동의하는 한두 가지만 골라서 적용하세요. 예를 들어 Claude가 마침표 빠진 줄을 지적했다면 그 한 가지만 수정. 다른 제안은 ‘다음 PR에서 검토하겠습니다’ 정도로 응답.",
+"GitHub Desktop에서 같은 branch로 — PR을 닫지 않은 상태에서 — README 수정하고 commit. Summary는 ‘Claude 리뷰 반영 — 마침표 추가’ 같은 식으로. Push. 그러면 PR 페이지 새로고침할 때 Commits 탭에 새 commit이 추가되고, Files changed도 자동으로 업데이트돼요.",
+"한 가지 매너 — 리뷰 코멘트를 ‘반영했다’ 고 답하는 거예요. PR Conversation 탭에 짧은 코멘트 하나. ‘Claude의 첫 항목 반영했습니다. 나머지 제안은 다음 PR에서 검토하겠습니다.’ 이거 협업 시 기본 매너인데, 본인 PR에서도 습관 들이기 좋아요. 미래의 내가 봐도 ‘아 이건 의도적으로 반영 안 한 거구나’ 보입니다.",
+"오늘 배운 패턴 — AI에게 검토받기 — 는 시리즈가 끝난 후에도 평생 쓸 기술이에요. 영어 글쓰기, 학교 과제, 졸업 논문, 자기소개서. 모두 같은 방식으로 AI한테 리뷰 부탁 가능합니다. ‘이거 다시 써줘’가 아니라 ‘이거의 약점 1개 알려줘’ 라고 부탁하시면 됩니다.",
+"AI를 답으로 쓰지 말고 거울로 쓰기. 이 한 마디만 머릿속에 담아 가세요. 다음 편에서는 학습 계획 자체를 GitHub Issue로 관리하는 법을 배웁니다. 학생도 PM이 될 수 있어요. 그럼 7편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">06편 · AI 리뷰</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 06 · AI Code Review</span>
+      <h1 class="deck-title">AI에게<br><span style="color: var(--rm-gold-400);">코드 리뷰</span><br>시키기</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">AI는 답을 주는 도구가 아니라 <em style="color: var(--rm-gold-300); font-style: normal;">나를 검토해 주는 친구.</em></p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">필요</div><div style="font-size: 36px; color: #fff; font-weight: 600;">5편 PR</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">코멘트 + 추가 commit</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-gold-400); letter-spacing: -0.04em;">06</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Today's core principle -->
+<section class="slide-tint" data-label="01 핵심 원칙">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘의 핵심 원칙</span>
+    <span class="brand">02 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 56px;">
+    <span class="eyebrow">Today's mindset</span>
+    <div class="pull-quote" style="font-size: 76px; padding-left: 60px;">AI를 답으로 쓰지 말고,<br>거울로 쓰기.</div>
+    <p class="lead" style="font-size: 36px; max-width: 1500px;">답을 그대로 베끼면 실력은 늘지 않습니다. 하지만 <strong style="color: var(--rm-gold-700);">AI한테 내 글을 검토 부탁</strong>하면 — 그 자체가 학습이에요.</p>
+  </div>
+</section>
+
+<!-- ═══════ 6.1 시나리오 ═══════ -->
+<section class="slide-section" data-label="02 6.1 · 시나리오">
+  <div class="slide-chrome-top">
+    <span class="ch">6.1 · 시나리오 · 2분</span>
+    <span class="brand">03 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 6.1 · 사전 조건</span>
+    <h1 class="deck-title" style="margin-top: 32px;">5편 PR 재활용 — 머지했어도 OK.</h1>
+    <div class="col-2-tight" style="margin-top: 48px; max-width: 1500px;">
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">옵션 A · 빠른 길</div>
+        <div style="color: #fff; font-size: 24px; line-height: 1.5;">5편에서 만든 “자기소개 v2” PR 그대로 사용</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">옵션 B · 새 PR</div>
+        <div style="color: #fff; font-size: 24px; line-height: 1.5;">main → <code>fix/about-typo</code> → 한두 줄 수정 → commit → PR<br><span style="font-size: 19px; color: rgba(255,255,255,0.6);">(5편 패턴 그대로 1회 더)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 6.2 Claude 리뷰 ═══════ -->
+<section class="slide-tint" data-label="03 6.2 · Claude 리뷰">
+  <div class="slide-chrome-top">
+    <span class="ch">6.2 · Claude 리뷰 · 6분 ★</span>
+    <span class="brand">04 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 6.2 · 오늘의 핵심</span>
+      <h2 class="h2" style="margin-top: 20px;">3단계 — diff 복사 → Claude 부탁 → 답을 PR 코멘트로.</h2>
+    </div>
+    <div class="col-3" style="align-self: center;">
+      <div class="card" style="text-align: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-50); color: var(--rm-gold-700); display: flex; align-items: center; justify-content: center; font-family: 'Geist'; font-weight: 700; font-size: 36px; margin: 0 auto 18px;">1</div>
+        <h4 class="h3" style="font-size: 28px; margin-bottom: 10px;">diff 복사</h4>
+        <p class="small" style="font-size: 22px;">PR → Files changed 탭 → 변경 내용 전체 드래그 + Ctrl C</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-50); color: var(--rm-gold-700); display: flex; align-items: center; justify-content: center; font-family: 'Geist'; font-weight: 700; font-size: 36px; margin: 0 auto 18px;">2</div>
+        <h4 class="h3" style="font-size: 28px; margin-bottom: 10px;">Claude 부탁</h4>
+        <p class="small" style="font-size: 22px;">초보자 입장 검토 4가지 — 한국어·친근한 톤으로</p>
+      </div>
+      <div class="card" style="text-align: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-50); color: var(--rm-gold-700); display: flex; align-items: center; justify-content: center; font-family: 'Geist'; font-weight: 700; font-size: 36px; margin: 0 auto 18px;">3</div>
+        <h4 class="h3" style="font-size: 28px; margin-bottom: 10px;">PR 코멘트</h4>
+        <p class="small" style="font-size: 22px;">“Claude 의견:” prefix로 인용, 본인 의견과 분리</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 6.2 diff 보는 법 + 복사 -->
+<section class="slide-white" data-label="04 6.2 · diff 보는 법">
+  <div class="slide-chrome-top">
+    <span class="ch">diff 읽는 법 (30초)</span>
+    <span class="brand">05 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">1단계 · diff 복사</span>
+      <h2 class="h2" style="margin-top: 20px;">초록 <code>+</code> = 추가 · 빨강 <code>-</code> = 제거.</h2>
+    </div>
+    <div class="diff-view" style="max-width: 1500px; align-self: start;">
+      <div class="head">README.md · Files changed</div>
+      <div class="row ctx"><span class="ln">1</span># 안녕하세요, 김지수예요 👋</div>
+      <div class="row ctx"><span class="ln">2</span></div>
+      <div class="row del"><span class="ln">3</span>- ## 관심사</div>
+      <div class="row del"><span class="ln">4</span>- - 영어 교육</div>
+      <div class="row del"><span class="ln">5</span>- - AI 도구</div>
+      <div class="row add"><span class="ln">3</span>+ ## 지금 도전하는 것</div>
+      <div class="row add"><span class="ln">4</span>+ - GitHub 시리즈 9편 완주 (현재 5편)</div>
+      <div class="row add"><span class="ln">5</span>+ - 토익 LC 매일 30분 (60일 챌린지)</div>
+      <div class="row add"><span class="ln">6</span>+ - 영어 학습 자료를 AI로 만드는 실험</div>
+      <div class="row ctx"><span class="ln">7</span>## 연락처</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 6.2 Claude 부탁할 말 -->
+<section class="slide-tint" data-label="05 6.2 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">6.2 Claude에게 부탁할 말</span>
+    <span class="brand">06 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · Claude에게 부탁할 말</span>
+      <h2 class="h2" style="margin-top: 20px;">한 번 잘 만들어두면 평생 재활용.</h2>
+    </div>
+    <div class="prompt" style="font-size: 24px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+저는 GitHub Pull Request의 변경 내용을 리뷰 받고 싶어요.
+저는 <strong style="color: var(--rm-gold-700);">영어 교육 전공 학생</strong>이고, 자기소개 README v2를 만들었어요.
+
+<strong style="color: var(--rm-gold-700);">초보자 입장에서 다음 4가지를 검토해 주세요:</strong>
+
+1. 글자나 표현이 어색한 부분이 있는가
+2. 정보가 <em>부족</em>한 부분 또는 <em>너무 과한</em> 부분
+3. 마크다운 문법 실수 (헤딩 레벨, 목록 일관성 등)
+4. 더 나아질 수 있는 <em>제안 1~2가지</em>
+
+답은 <strong style="color: var(--rm-gold-700);">한국어로, 친근한 친구 톤</strong>으로 해 주세요.
+아래는 변경 내용입니다:
+
+<span style="color: var(--rm-text-muted);">[복사한 diff 붙여넣기]</span></div>
+  </div>
+</section>
+
+<!-- 7. 6.2 Claude 답 예시 -->
+<section class="slide-white" data-label="06 6.2 · Claude 답">
+  <div class="slide-chrome-top">
+    <span class="ch">Claude의 답 — 예시</span>
+    <span class="brand">07 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">예상 응답 형식</span>
+      <h2 class="h2" style="margin-top: 20px;">잘된 점 · 어색한 부분 · 정보 균형 · 제안 — 보통 4섹션.</h2>
+    </div>
+    <div class="review-box" style="max-width: 1500px; align-self: start;">
+      <div class="author">
+        <div class="avatar">C</div>
+        <div><div class="name">Claude</div><div class="time">방금 전</div></div>
+      </div>
+      <p>좋은 자기소개네요! 몇 가지 짚어볼게요.</p>
+      <h4>잘된 점</h4>
+      <ul><li>섹션 구분이 명확해서 한눈에 들어와요</li><li>이모지 사용이 적절해요</li></ul>
+      <h4>어색한 부분</h4>
+      <ol><li>“지금 도전하는 것” 섹션 마지막 줄에 <strong>마침표가 빠졌어요</strong></li><li>“관심사” 항목 3개의 길이가 들쭉날쭉해서 정돈된 느낌이 약해요</li></ol>
+      <h4>제안</h4>
+      <ol><li>README 맨 위에 <em>현재 학년/상태</em>를 한 줄로 (예: “3학년 / AI 도구로 영어 학습 콘텐츠 만드는 중”)</li><li>마지막에 “What I'm learning this month” 같은 <em>동적 섹션</em> 추가 — 1달마다 업데이트하는 동기 생김</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 6.2 PR 코멘트로 붙이기 -->
+<section class="slide-tint" data-label="07 6.2 · PR 코멘트">
+  <div class="slide-chrome-top">
+    <span class="ch">6.2 PR 코멘트로 — 정직한 매너</span>
+    <span class="brand">08 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 / 4 · PR 코멘트 작성</span>
+      <h2 class="h2" style="margin-top: 20px;"><code>&gt;</code> 인용 + <em style="color: var(--rm-gold-700); font-style: normal;">“Claude 의견”</em> prefix — AI임을 명시.</h2>
+    </div>
+    <div class="col-asymm-r" style="align-items: start;">
+      <div class="prompt" style="font-size: 22px;">
+<span class="label">PR Conversation 탭 → 코멘트 입력칸</span>
+&gt; <strong style="color: var(--rm-gold-700);">Claude 의견</strong> (리뷰 요청 결과)
+
+[Claude 답 복붙]
+
+——
+
+다른 사람이 봐도 <em>“이건 AI 리뷰구나”</em> 알아볼 수 있게.</div>
+      <div class="ai-compare" style="grid-template-columns: 1fr;">
+        <div class="good">
+          <h5><span class="label">정직</span>AI라고 밝히고 인용</h5>
+          <span class="item">&gt; Claude 의견: …</span>
+          <span class="item">&gt; ChatGPT가 짚어준 부분: …</span>
+        </div>
+        <div class="bad">
+          <h5><span class="label">위험</span>본인 의견인 척</h5>
+          <span class="item">(아무 표시 없이 그대로 붙여넣기)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 6.3 Copilot 옵션 ═══════ -->
+<section class="slide-section" data-label="08 6.3 · Copilot 옵션">
+  <div class="slide-chrome-top">
+    <span class="ch">6.3 · Copilot · 옵션 · 4분</span>
+    <span class="brand">09 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 6.3 · 보너스</span>
+    <h1 class="deck-title" style="margin-top: 32px;">GitHub Copilot으로 리뷰</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">사전 조건: 학생 인증 + Copilot 활성화. <strong style="color: var(--rm-gold-300);">아직 안 됐으면 이 섹션은 패스.</strong></p>
+    <div style="margin-top: 56px;">
+      <span class="copilot-btn">⬢  Copilot</span>
+    </div>
+  </div>
+</section>
+
+<!-- 10. 6.3 Copilot 사용법 -->
+<section class="slide-tint" data-label="09 6.3 · Copilot 사용법">
+  <div class="slide-chrome-top">
+    <span class="ch">6.3 지금 할 일 — Copilot</span>
+    <span class="brand">10 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">두 가지 사용처 — 웹 PR · VS Code 에디터.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card">
+        <div class="card-title"><span class="ico">A</span>PR 페이지 — 웹</div>
+        <ol class="ord tight">
+          <li>PR 페이지 → 오른쪽 위 <strong>Copilot 아이콘</strong></li>
+          <li>또는 <strong>Files changed</strong> 탭 → <strong>Copilot review</strong> 버튼</li>
+          <li>자동 분석 후 <strong>인라인 코멘트</strong> 생성</li>
+          <li><em>동의하는 것만</em> 본인 PR에 적용</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">B</span>VS Code — Copilot Chat</div>
+        <ol class="ord tight">
+          <li>Copilot Chat 사이드바 열기</li>
+          <li><span class="tag">/review</span> 입력 → 열린 파일 자동 리뷰</li>
+          <li><span class="tag">/explain</span> 입력 → 선택 부분 설명</li>
+          <li>README 같은 마크다운에도 OK</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 6.4 1개 반영 ═══════ -->
+<section class="slide-section" data-label="10 6.4 · 1개 반영">
+  <div class="slide-chrome-top">
+    <span class="ch">6.4 · 1개 항목 반영 · 2분 ★</span>
+    <span class="brand">11 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 6.4 · 핵심 마음가짐</span>
+    <h1 class="deck-title" style="margin-top: 32px; font-size: 76px;">모든 항목 그대로 X.<br><em style="color: var(--rm-gold-400); font-style: normal;">동의하는 1~2개</em>만.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">AI 답을 그대로 머지하면 본인 결과물이 아닙니다. <strong style="color: var(--rm-gold-300);">결정은 사람의 일.</strong></p>
+  </div>
+</section>
+
+<!-- 12. 6.4 지금 할 일 + 매너 -->
+<section class="slide-tint" data-label="11 6.4 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">6.4 지금 할 일 · 매너</span>
+    <span class="brand">12 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 + 좋은 매너</span>
+      <h2 class="h2" style="margin-top: 20px;">같은 branch로 수정 → 추가 commit → PR 자동 업데이트.</h2>
+    </div>
+    <div class="col-asymm-r">
+      <ol class="ord">
+        <li>Claude / Copilot 코멘트 중 <strong>가장 동의되는 1개</strong> 고르기<br><span class="small">예: 마침표 빠진 줄 수정</span></li>
+        <li>GitHub Desktop → <strong>같은 branch</strong> 유지 (PR 닫지 X)</li>
+        <li>README 그 1개 항목만 수정</li>
+        <li>Summary: <span class="tag">Claude 리뷰 반영: 마침표 추가</span></li>
+        <li>Commit + Push → PR 자동 업데이트</li>
+      </ol>
+      <div class="card gold">
+        <div class="card-title"><span class="ico">★</span>좋은 매너</div>
+        <p class="body" style="margin: 0 0 14px; font-size: 24px;">PR Conversation 탭에 짧은 답 코멘트:</p>
+        <div class="prompt" style="font-size: 20px; padding: 18px 22px; box-shadow: none;">Claude의 첫 항목(마침표 빠짐) <strong style="color: var(--rm-green-800);">반영했습니다.</strong> 나머지 제안은 다음 PR에서 검토하겠습니다.</div>
+        <p class="small" style="font-size: 20px; margin-top: 14px;">→ 협업 시 기본 매너. 미래의 내가 봐도 ‘의도적으로 반영 안 함’이 보임.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. AI = 답 vs 거울 -->
+<section class="slide-white" data-label="12 AI · 답 vs 거울">
+  <div class="slide-chrome-top">
+    <span class="ch">평생 쓸 마음가짐</span>
+    <span class="brand">13 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">AI 활용 비교</span>
+      <h2 class="h2" style="margin-top: 20px;">답으로 쓰지 말고 — 거울로 쓰기.</h2>
+    </div>
+    <div class="ai-compare">
+      <div class="bad">
+        <h5><span class="label">잘못된 사용</span></h5>
+        <span class="item">“이 글 다시 써줘”</span>
+        <span class="item">“내 자기소개 만들어줘” <span style="color: #a04141;">(메모 0줄)</span></span>
+        <span class="item">답을 <strong>그대로 commit</strong></span>
+      </div>
+      <div class="good">
+        <h5><span class="label">좋은 사용</span></h5>
+        <span class="item">“이 글의 <strong>약점 1개</strong>를 알려줘”</span>
+        <span class="item">“이 메모로 <strong>초안</strong> 만들어줘” → 본인이 다듬기</span>
+        <span class="item">답을 <strong>참고만</strong>, 본인이 결정</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Checklist + next -->
+<section class="slide-section" data-label="13 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">14 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">6편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">오늘 배운 패턴 — <em style="color: var(--rm-gold-400); font-style: normal;">평생 쓸 기술.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list" style="color: rgba(255,255,255,0.9);">
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">PR diff 복사 → Claude에게 리뷰 요청</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">Claude 답을 PR 코멘트로 (prefix 명시)</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">○</span><span style="color: rgba(255,255,255,0.7);">(옵션) Copilot <code>/review</code> 실행</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">리뷰 받은 후 1개 항목 수정 → 추가 commit</span></li>
+      </ul>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 36px; align-self: end; display: flex; gap: 24px; align-items: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-500); color: var(--rm-green-950); font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 4px;">07편 · Issue로 학습 계획 관리</div>
+          <div style="font-size: 22px; color: rgba(255,255,255,0.7);">학생이 본인 인생의 PM이 되는 시간.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

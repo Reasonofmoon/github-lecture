@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>4편 · AI 대화를 학습 일지로 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-gold-700);
+    --chapter-accent-soft: var(--rm-gold-100);
+  }
+
+  .folder-tree {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border-default);
+    padding: 32px 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    line-height: 1.7;
+  }
+  .folder-tree .root { color: var(--rm-green-800); font-weight: 700; }
+  .folder-tree .new { color: var(--rm-gold-700); font-weight: 600; }
+  .folder-tree .new::after { content: "  ← 새로 만들기"; color: var(--rm-text-muted); font-size: 20px; margin-left: 12px; font-weight: 400; }
+  .folder-tree .file { color: var(--rm-text-secondary); }
+  .folder-tree .gitkeep { color: var(--rm-text-muted); font-style: italic; font-size: 22px; }
+
+  /* daily log preview */
+  .log-mock {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    padding: 36px 40px;
+    box-shadow: var(--shadow-md);
+  }
+  .log-mock h2 { margin: 0 0 12px; color: var(--rm-green-900); font-size: 32px; }
+  .log-mock h3 {
+    margin: 24px 0 12px;
+    color: var(--rm-gold-700);
+    font-size: 24px;
+    letter-spacing: -0.005em;
+    font-weight: 700;
+  }
+  .log-mock ul { padding-left: 28px; margin: 0; font-size: 22px; line-height: 1.65; color: var(--rm-text-secondary); }
+  .log-mock blockquote {
+    margin: 12px 0;
+    padding: 16px 22px;
+    background: var(--rm-ivory-warm);
+    border-left: 4px solid var(--rm-gold-500);
+    font-size: 22px;
+    color: var(--rm-text-primary);
+    line-height: 1.55;
+    border-radius: 0 8px 8px 0;
+  }
+  .log-mock blockquote.user { background: var(--rm-green-50); border-left-color: var(--rm-green-600); }
+  .log-mock .checkbox { padding-left: 0; }
+  .log-mock .checkbox li {
+    list-style: none;
+    padding-left: 36px;
+    position: relative;
+    font-size: 22px;
+    line-height: 1.6;
+  }
+  .log-mock .checkbox li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 4px;
+    width: 22px; height: 22px;
+    border: 2px solid var(--rm-green-700);
+    border-radius: 4px;
+  }
+
+  /* grass row close-up */
+  .streak {
+    display: grid;
+    grid-template-columns: repeat(7, 80px);
+    gap: 10px;
+    justify-content: start;
+  }
+  .streak .sq {
+    width: 80px; height: 80px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Geist', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    color: rgba(255,255,255,0.85);
+  }
+  .streak .sq.off { background: #ebedf0; color: #b1b9c4; }
+  .streak .sq.on1 { background: #9be9a8; color: #1a3a23; }
+  .streak .sq.on2 { background: #40c463; color: #fff; }
+  .streak .sq.on3 { background: #30a14e; }
+  .streak .sq.on4 { background: #216e39; }
+  .streak-labels { display: grid; grid-template-columns: repeat(7, 80px); gap: 10px; font-size: 16px; color: var(--rm-text-muted); margin-top: 8px; text-align: center; letter-spacing: 0.1em; }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"ChatGPT한테 지난주에 받았던 좋은 답이 있는데 어디 갔는지 못 찾은 적 있죠? 오늘 그 문제를 해결합니다. 대화는 흘러가는 거지만, GitHub에 commit하면 시간순으로 영구 보관됩니다. 그리고 잔디까지 자동으로 채워져요. 오늘 이후로는 좋은 AI 답을 받을 때마다 한 번 더 commit할 수 있는 손이 생기는 거예요.",
+"먼저 새 repo 만들기. 4.1 단계, 2분이면 됩니다. github.com에서 + 누르고 New repository. 이름은 learning-log 추천드리고요. study-notes나 daily-study도 좋아요. Public이냐 Private이냐는 본인 결정인데, 다른 사람한테 보여줄 의도가 있으면 Public, 일기처럼 나만 보고 싶으면 Private. 학생 인증 받으셨으면 Private도 Pages 무료입니다. Add a README file 체크하시고 Create. 2편에서 한 그대로 GitHub Desktop으로 clone.",
+"이제 폴더 구조를 만들 거예요. 비유로 설명드리면, 폴더는 책장의 섹션 라벨이에요. AI 대화는 prompts 폴더, 매일 일지는 daily 폴더, 책 정리는 summaries 폴더. 이렇게 분류해 두면 1년 후에 ‘내가 무엇을 했는지’ 한눈에 보입니다.",
+"한 가지 함정이 있어요. Git은 빈 폴더를 추적하지 않습니다. 폴더만 만들면 commit이 안 돼요. 그래서 각 폴더에 빈 파일 하나씩 만들어야 합니다. 관례적으로 .gitkeep 이라는 이름을 쓰는데, Git은 이 파일을 특별 취급하지 않고, 그냥 ‘폴더가 비어 보이지 않게’ 두는 용도일 뿐이에요. README.md도 같은 효과 줍니다.",
+"빈 파일 만드는 법 막히시면 Claude한테 부탁하세요. ‘Windows에서 빈 파일 (.gitkeep) 만드는 가장 쉬운 방법은요? 파일 탐색기에서 마우스 클릭으로 가능한 방법으로 알려주세요.’ Mac이면 ‘Mac에서’로 바꿔서. 보통 메모장 새 파일 만들어서 ‘다른 이름으로 저장’ 누르고 파일명에 따옴표 포함해서 ‘.gitkeep’ 적어 저장하는 방법을 알려줘요.",
+"잘 됐는지 확인은 GitHub Desktop 왼쪽에 ‘3 changed files’ 메시지가 뜨면 됩니다. daily 슬래시 .gitkeep, prompts 슬래시 .gitkeep, summaries 슬래시 .gitkeep — 세 개가 변경 사항으로 보이면 정상이에요.",
+"이제 오늘의 핵심, 첫 학습 일지 작성. 4.3 단계, 5분 잡고 갑니다. daily 폴더 안에 새 파일 만드는데 파일명은 ‘오늘 날짜.md’ 형식으로. 예를 들어 2026-05-13.md. 이렇게 ISO 표준 날짜 형식으로 적어두면 파일 정렬할 때 자동으로 시간순으로 정렬돼요. 미래의 내가 좋아할 디테일입니다.",
+"학습 일지의 기본 형식을 보여드릴게요. 큰 제목으로 날짜, 그 다음 ‘오늘 한 일’ 섹션에 목록으로 한 일들. 그리고 핵심 — ‘Claude와 나눈 좋은 대화’ 섹션에 질문과 답을 인용 블록으로 정리. 마지막으로 ‘내일 할 일’ 체크박스 목록. 이게 한 번 익숙해지면 5분이면 적습니다.",
+"본인이 쓰기 막힐 때도 Claude한테 부탁하면 돼요. ‘오늘 제가 한 학습 활동은 이런 거예요. 영어 듣기 30분, 한국사 책 1챕터, 코딩 강의 따라하기. 이걸 깔끔한 마크다운 학습 일지로 정리해 주세요.’ 형식 조건도 명확히 — 오늘 한 일 목록, 배운 것 한 가지 회고, 내일 할 일 체크박스. 이렇게 시키면 일관된 양식으로 정리해줍니다.",
+"이제 commit과 push. 4.4 단계, 2분. GitHub Desktop으로 돌아가서 Summary에 ‘2026-05-13 학습 일지 + 폴더 구조 초기화’ 같은 식으로 commit message를 적으세요. 날짜를 commit message에 넣어두는 게 좋아요. 1년 후에 commit 목록만 봐도 그날 뭐 했는지 보이거든요. Commit to main 누르고 Push origin.",
+"확인은 브라우저에서 learning-log repo 새로고침. daily, prompts, summaries 세 폴더가 보이고, daily 클릭하면 2026-05-13.md 파일. 그 파일 들어가면 마크다운이 스타일 적용된 모습으로 보입니다. 큰 제목, 목록, 체크박스, 인용 블록 — 다 자동으로 예쁘게 표시돼요.",
+"이제 4편의 진짜 핵심 — 7일 챌린지. 오늘 한 commit이 GitHub 프로필 페이지에 잔디 1칸으로 보입니다. 연속 commit 일수를 streak이라고 해요. 7일 연속 commit하면 1주일 streak. 365일이면 1년 streak. 매일 무엇이든 한 개씩만. 오늘 학습 일지 1줄이어도 OK. Claude 대화 1개 저장이어도 OK. README 한 글자 수정이어도 OK.",
+"꾸준함이 어려우신 분들은 Claude한테 도움 요청하세요. ‘저는 GitHub에서 7일 연속 commit하는 챌린지를 시작해요. 오늘은 1일차. 6일 더 남았어요. 저에게 매일 무엇을 commit할지 간단한 아이디어 7개만 추천해 주세요. 주제는 영어 학습이고, 매일 5분 안에 만들 수 있는 분량으로요.’ 이렇게 시키면 일주일치 아이디어를 한 번에 줘요.",
+"보너스로 prompts 폴더 활용법도 한 번 보여드릴게요. 좋은 답을 받은 프롬프트 자체를 저장해두면 한 달 후 같은 일 할 때 이 파일 다시 열어서 복붙만 하면 끝. 1년 후에는 본인만의 프롬프트 컬렉션이 됩니다. 이게 또 다른 자산이에요.",
+"오늘부터 매일 작은 commit 하나씩 해주세요. 학습 일지든 Claude 대화든 단어 한 개든. 7일 후 다시 영상으로 돌아와서 본인 잔디 일곱 칸 확인하세요. 그게 5편 시작 전 숙제입니다. 다음 편에서는 branch와 PR — 협업 워크플로의 핵심을 혼자 체험해 볼 거예요. 그럼 5편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">04편 · 학습 일지</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 04 · Learning Log</span>
+      <h1 class="deck-title">AI 대화를<br><span style="color: var(--rm-gold-400);">학습 일지로</span></h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">흘려보낸 Claude 답을 commit하면 <em style="color: var(--rm-gold-300); font-style: normal;">1년 후 내 성장 일기.</em></p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">repo · 첫 일지</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">챌린지</div><div style="font-size: 36px; color: #fff; font-weight: 600;">7일 잔디 ★</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-gold-400); letter-spacing: -0.04em;">04</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The Problem -->
+<section class="slide-tint" data-label="01 흘려가는 대화">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 풀 문제</span>
+    <span class="brand">02 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">학습 일지 패턴</span>
+      <h2 class="h2" style="margin-top: 20px;">대화는 흘러가지만,<br>commit한 답은 <em style="color: var(--rm-gold-700); font-style: normal;">시간순 보관소</em>가 됩니다.</h2>
+    </div>
+    <div class="col-2-tight" style="align-self: center;">
+      <div class="card" style="background: #fef0f0; border-color: #f1c5c5;">
+        <div class="card-title" style="color: #a04141;"><span class="ico" style="background: #cf222e;">×</span>흔한 풍경</div>
+        <p class="body" style="font-size: 26px; font-style: italic; color: #6e3c3a;">“이번 주 화요일 오후에 Claude한테 영어 작문 첨삭 받았던 답… 어디 갔지?”</p>
+        <p class="small" style="font-size: 22px; margin-top: 16px;">대화 창은 며칠 후면 사라지는 메모지.</p>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>오늘부터의 풍경</div>
+        <pre style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 22px; line-height: 1.7; color: var(--rm-green-800);">prompts/
+├─ 2026-05-13_영어작문첨삭.md
+├─ 2026-05-14_파이썬기초질문.md
+├─ 2026-05-15_졸업논문주제잡기.md
+└─ 2026-05-16_가정법과거완료.md</pre>
+        <p class="small" style="font-size: 22px; margin-top: 16px;">검색 · 날짜 정렬 · 1년 후에도 그대로.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 4.1 새 repo ═══════ -->
+<section class="slide-section" data-label="02 4.1 · learning-log">
+  <div class="slide-chrome-top">
+    <span class="ch">4.1 · 새 repo · 2분</span>
+    <span class="brand">03 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 4.1 · 2편 패턴 반복</span>
+    <h1 class="deck-title" style="margin-top: 32px;">learning-log repo 만들기</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">Public·Private 둘 다 OK. <strong style="color: var(--rm-gold-300);">학생 인증 후엔 Private도 Pages 무료.</strong></p>
+  </div>
+</section>
+
+<!-- 4. 4.1 지금 할 일 -->
+<section class="slide-tint" data-label="03 4.1 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">4.1 지금 할 일</span>
+    <span class="brand">04 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">2편과 동일 — 이름만 learning-log.</h2>
+    </div>
+    <div class="col-asymm-l" style="align-items: center;">
+      <ol class="ord">
+        <li><span class="tag">github.com</span> → 오른쪽 위 <span class="kbd">+</span> → <strong>New repository</strong></li>
+        <li>Name: <span class="tag">learning-log</span> (또는 <code>study-notes</code>, <code>daily-study</code>)</li>
+        <li><strong>Public</strong> 또는 <strong>Private</strong> 선택</li>
+        <li><strong>Add a README file</strong> ✓</li>
+        <li>Create → GitHub Desktop으로 <strong>Clone</strong></li>
+      </ol>
+      <div class="card tint">
+        <div class="card-title"><span class="ico">?</span>Public vs Private</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td><strong>Public</strong></td><td>다른 사람한테 <em>보여줄</em> 의도. 잔디는 같이 채워짐.</td></tr>
+            <tr><td><strong>Private</strong></td><td>일기처럼 <em>나만</em>. 학생 인증 후 Pages도 무료.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 4.2 폴더 구조 ═══════ -->
+<section class="slide-section" data-label="04 4.2 · 폴더 구조">
+  <div class="slide-chrome-top">
+    <span class="ch">4.2 · 폴더 구조 · 3분</span>
+    <span class="brand">05 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: center; height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 4.2</span>
+      <h1 class="deck-title" style="margin-top: 24px; font-size: 72px;">폴더 = 책장의<br>섹션 라벨.</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 20px;">1년 후 ‘내가 무엇을 했는지’ 한눈에.</p>
+    </div>
+    <div class="folder-tree">
+      <div class="root">learning-log/</div>
+      <div style="padding-left: 24px;">├─ <span class="file">README.md</span><span class="gitkeep">  (이미 있음)</span></div>
+      <div style="padding-left: 24px;">├─ <span class="new">prompts/</span></div>
+      <div style="padding-left: 48px;">│   └─ <span class="gitkeep">.gitkeep</span></div>
+      <div style="padding-left: 24px;">├─ <span class="new">daily/</span></div>
+      <div style="padding-left: 48px;">│   └─ <span class="gitkeep">.gitkeep</span></div>
+      <div style="padding-left: 24px;">└─ <span class="new">summaries/</span></div>
+      <div style="padding-left: 48px;">    └─ <span class="gitkeep">.gitkeep</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 4.2 지금 할 일 -->
+<section class="slide-tint" data-label="05 4.2 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">4.2 지금 할 일</span>
+    <span class="brand">06 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;"><em style="color: var(--rm-gold-700); font-style: normal;">중요:</em> Git은 빈 폴더를 추적하지 않습니다 → <code>.gitkeep</code> 필요.</h2>
+    </div>
+    <div class="col-asymm-r" style="align-items: start;">
+      <ol class="ord">
+        <li>GitHub Desktop → <strong>Show in Explorer / Finder</strong></li>
+        <li>repo 폴더 안에 <strong>3개 폴더</strong> 만들기<br><span class="small"><code>prompts/</code>, <code>daily/</code>, <code>summaries/</code></span></li>
+        <li>각 폴더 안에 <strong>빈 파일 <code>.gitkeep</code></strong></li>
+        <li>저장 → GitHub Desktop 자동 감지</li>
+      </ol>
+      <div class="callout" style="font-size: 24px;">
+        <strong style="color: var(--rm-green-800);"><code>.gitkeep</code>은 관례적인 이름.</strong> Git이 특별 취급하진 않고, 폴더가 비어 보이지 않게 두는 용도. README.md도 같은 효과 OK.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 4.2 Claude 부탁 + 확인 + 안 되면 -->
+<section class="slide-white" data-label="06 4.2 · Claude + 확인">
+  <div class="slide-chrome-top">
+    <span class="ch">4.2 Claude · 확인 · 안 되면</span>
+    <span class="brand">07 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 + 3 + 4 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">빈 파일 만들기 막힐 때 — Claude.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="prompt" style="font-size: 26px;">
+<span class="label">▶ Prompt for Claude</span>
+Windows에서 빈 파일 (<code>.gitkeep</code>)을
+만드는 가장 쉬운 방법은요?
+
+파일 탐색기에서 <strong style="color: var(--rm-gold-700);">마우스 클릭으로 가능한 방법</strong>으로
+알려주세요.
+
+<span style="color: var(--rm-text-muted);">(Mac이면 “Mac에서…”로 바꿔서)</span></div>
+      <div style="display: grid; gap: 24px;">
+        <div class="card green" style="padding: 28px;">
+          <div class="card-title" style="margin-bottom: 12px;"><span class="ico">✓</span>잘 됐는지 확인</div>
+          <p class="body" style="margin: 0; font-size: 24px;">GitHub Desktop에 <strong>“3 changed files”</strong> 표시 — daily, prompts, summaries 폴더의 .gitkeep 3개.</p>
+        </div>
+        <div class="card" style="padding: 28px;">
+          <div class="card-title" style="margin-bottom: 12px;"><span class="ico">!</span>안 되면</div>
+          <table class="tbl" style="font-size: 22px;">
+            <tbody>
+              <tr><td>빈 파일 만들기 어려움</td><td>메모장 새 파일 → 다른 이름으로 저장 → 파일명 <code>".gitkeep"</code> 따옴표 포함</td></tr>
+              <tr><td>Git이 폴더 인식 못함</td><td>진짜 빈 폴더 → <code>.gitkeep</code> 또는 아무 파일 1개 필수</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 4.3 첫 일지 작성 ═══════ -->
+<section class="slide-section" data-label="07 4.3 · 첫 일지">
+  <div class="slide-chrome-top">
+    <span class="ch">4.3 · 첫 학습 일지 · 5분 ★</span>
+    <span class="brand">08 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 4.3 · 오늘의 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">daily/&lt;오늘날짜&gt;.md</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">파일명은 <span class="tag" style="background: rgba(201,169,77,0.2); color: var(--rm-gold-300); border-color: rgba(201,169,77,0.4); font-family: 'JetBrains Mono';">2026-05-13.md</span> ISO 형식 — <em style="color: var(--rm-gold-400); font-style: normal;">시간순 정렬이 자동</em>.</p>
+  </div>
+</section>
+
+<!-- 9. 4.3 일지 양식 -->
+<section class="slide-tint" data-label="08 4.3 · 일지 양식">
+  <div class="slide-chrome-top">
+    <span class="ch">4.3 지금 할 일 — 일지 양식</span>
+    <span class="brand">09 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 일지 표준 양식</span>
+      <h2 class="h2" style="margin-top: 20px;">4섹션 — 한 일 · AI 대화 · 내일 할 일 · 회고.</h2>
+    </div>
+    <div class="log-mock" style="align-self: start; max-width: 1500px;">
+      <h2># 2026년 5월 13일 학습 일지</h2>
+      <h3>## 오늘 한 일</h3>
+      <ul>
+        <li>토익 LC 30분 (Part 3)</li>
+        <li>Claude에게 가정법 과거완료 질문</li>
+        <li>GitHub 강의 4편 따라하기</li>
+      </ul>
+      <h3>## Claude와 나눈 좋은 대화</h3>
+      <blockquote class="user">Q: 가정법 과거완료와 혼합 가정법 차이가 뭐예요?</blockquote>
+      <blockquote>A: 가정법 과거완료는 과거 사실의 반대를 가정할 때 써요. 혼합 가정법은 과거 조건 + 현재 결과. 핵심 — 결과 시점이 언제인지가 차이의 열쇠.</blockquote>
+      <h3>## 내일 할 일</h3>
+      <ul class="checkbox">
+        <li>위 답으로 예문 5개 만들기</li>
+        <li>학원 숙제 (단어 30개)</li>
+        <li>강의 5편 보기</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10. 4.3 Claude 부탁 -->
+<section class="slide-white" data-label="09 4.3 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">4.3 Claude에게 부탁할 말</span>
+    <span class="brand">10 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · Claude에게 부탁할 말</span>
+      <h2 class="h2" style="margin-top: 20px;">일지 쓰기 막힐 때 — 활동만 나열해 보내세요.</h2>
+    </div>
+    <div class="prompt" style="font-size: 28px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+오늘 제가 한 학습 활동은 다음과 같아요:
+- 영어 듣기 30분
+- 한국사 책 1챕터
+- 코딩 강의 따라하기
+
+이걸 깔끔한 마크다운 학습 일지로 정리해 주세요.
+
+<strong style="color: var(--rm-gold-700);">형식:</strong>
+- ## 오늘 한 일 (목록)
+- ## 배운 것 한 가지 (회고)
+- ## 내일 할 일 (체크박스)</div>
+  </div>
+</section>
+
+<!-- ═══════ 4.4 commit + push ═══════ -->
+<section class="slide-tint" data-label="10 4.4 · commit + push">
+  <div class="slide-chrome-top">
+    <span class="ch">4.4 · commit + push · 2분</span>
+    <span class="brand">11 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 4.4 · 2편 패턴</span>
+      <h2 class="h2" style="margin-top: 20px;">날짜를 commit message에 — <em style="color: var(--rm-gold-700); font-style: normal;">미래의 내가 좋아함.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: center;">
+      <ol class="ord">
+        <li>GitHub Desktop으로 복귀</li>
+        <li>Summary 칸:<br><span class="tag" style="margin-top: 8px; display: inline-block;">2026-05-13 학습 일지 + 폴더 구조 초기화</span></li>
+        <li><strong>Commit to main</strong> → <strong>Push origin</strong></li>
+      </ol>
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <p class="body" style="margin: 0; font-size: 26px;">브라우저에서 <span class="tag">github.com/&lt;user&gt;/learning-log</span> 새로고침:</p>
+        <ul class="bul" style="margin-top: 18px; font-size: 24px;">
+          <li>daily / prompts / summaries 폴더 표시</li>
+          <li>daily 클릭 → 2026-05-13.md → 마크다운 렌더링</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 4.5 7일 챌린지 ═══════ -->
+<section class="slide-section" data-label="11 4.5 · 7일 챌린지">
+  <div class="slide-chrome-top">
+    <span class="ch">4.5 · 7일 챌린지 ★</span>
+    <span class="brand">12 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 4.5 · 오늘 끝나고</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">매일 최소 1 commit. <em style="color: var(--rm-gold-400); font-style: normal;">7칸 잔디가 목표.</em></h2>
+    </div>
+    <div style="align-self: center; max-width: 1400px;">
+      <div class="streak">
+        <div class="sq on1">D1</div>
+        <div class="sq off">D2</div>
+        <div class="sq off">D3</div>
+        <div class="sq off">D4</div>
+        <div class="sq off">D5</div>
+        <div class="sq off">D6</div>
+        <div class="sq off">D7</div>
+      </div>
+      <div class="streak-labels">
+        <span>오늘</span><span>—</span><span>—</span><span>—</span><span>—</span><span>—</span><span>5편</span>
+      </div>
+      <p class="lead" style="color: rgba(255,255,255,0.85); margin-top: 56px; font-size: 32px; max-width: 1300px;">무엇이든 OK — <strong style="color: var(--rm-gold-300);">오늘 학습 일지 1줄</strong>, <strong style="color: var(--rm-gold-300);">Claude 대화 1개 저장</strong>, <strong style="color: var(--rm-gold-300);">README 한 글자 수정</strong>. 7일 연속이면 잔디 7칸. 그 잔디는 평생 남습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 13. 4.5 Claude 부탁 — streak ideas -->
+<section class="slide-white" data-label="12 4.5 · 챌린지 아이디어">
+  <div class="slide-chrome-top">
+    <span class="ch">4.5 Claude에게 부탁할 말</span>
+    <span class="brand">13 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · 꾸준함 도와달라</span>
+      <h2 class="h2" style="margin-top: 20px;">7일치 commit 아이디어 한 번에 받기.</h2>
+    </div>
+    <div class="prompt" style="font-size: 28px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+저는 GitHub에서 <strong style="color: var(--rm-gold-700);">7일 연속 commit하는 챌린지</strong>를 시작해요.
+오늘은 1일차. 6일 더 남았어요.
+
+저에게 매일 무엇을 commit할지 <strong style="color: var(--rm-gold-700);">간단한 아이디어 7개</strong>만
+추천해 주세요.
+
+주제는 “<strong style="color: var(--rm-gold-700);">영어 학습</strong>”이고,
+매일 <strong style="color: var(--rm-gold-700);">5분 안에</strong> 만들 수 있는 분량으로요.</div>
+  </div>
+</section>
+
+<!-- 14. 보너스 — prompts 폴더 -->
+<section class="slide-tint" data-label="13 보너스 · prompts">
+  <div class="slide-chrome-top">
+    <span class="ch">보너스 · prompts 폴더 활용</span>
+    <span class="brand">14 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">미래 가치 — 옵션</span>
+      <h2 class="h2" style="margin-top: 20px;">잘 된 답을 받은 <em style="color: var(--rm-gold-700); font-style: normal;">프롬프트 자체</em>를 저장.</h2>
+      <p class="body" style="font-size: 28px; margin-top: 16px;">한 달 후 같은 일 할 때 <strong style="color: var(--rm-green-800);">이 파일 다시 열어 복붙</strong>만 하면 끝.</p>
+    </div>
+    <div class="log-mock" style="align-self: start; max-width: 1400px;">
+      <h2># 영어 작문 첨삭 프롬프트</h2>
+      <h3>## 용도</h3>
+      <p style="margin: 6px 0 12px; font-size: 22px; color: var(--rm-text-secondary);">영어로 쓴 문장을 자연스럽게 다듬을 때.</p>
+      <h3>## 프롬프트</h3>
+      <pre style="background: var(--rm-green-950); color: #e8eee9; padding: 22px 26px; border-radius: 10px; font-family: 'JetBrains Mono', monospace; font-size: 22px; line-height: 1.55; white-space: pre-wrap; margin: 8px 0;">저는 한국 영어 학습자에요 (CEFR B2).
+아래 영어 문장을 검토해주세요:
+1. 문법 오류 → 수정
+2. 어색한 표현 → 자연스러운 표현 3개
+3. 그대로 둬도 되는 부분 → "그대로 OK"
+4. 한국어로 *왜* 그렇게 바꿔야 하는지 설명
+
+문장: [여기]</pre>
+      <h3>## 잘 되는 케이스</h3>
+      <ul><li>단문/중문 첨삭 · 일상 회화 영어</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Checklist + next -->
+<section class="slide-section" data-label="14 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">15 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">4편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">오늘 commit 1개 = 잔디 1칸.<br><em style="color: var(--rm-gold-400); font-style: normal;">7일 후 5편 시작 전</em> 본인 잔디 확인.</h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list" style="color: rgba(255,255,255,0.9);">
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">learning-log repo 생성 + clone</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">prompts / daily / summaries 폴더</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">오늘 날짜 학습 일지 commit</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">○</span><span style="color: rgba(255,255,255,0.7);">7일 연속 챌린지 시작 (영상 후)</span></li>
+      </ul>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 36px; align-self: end; display: flex; gap: 24px; align-items: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-600); color: #fff; font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 4px;">05편 · Branch와 Pull Request</div>
+          <div style="font-size: 22px; color: rgba(255,255,255,0.7);">혼자 작업해도 PR을 쓰는 진짜 이유.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

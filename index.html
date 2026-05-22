@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Git/GitHub 시작하기 — 학생을 위한 10편 실습 시리즈</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="shared/colors_and_type.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    background: var(--rm-ivory);
+    font-family: 'Pretendard', 'Geist', system-ui, sans-serif;
+    color: var(--fg-1);
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 96px 56px 120px;
+  }
+  header { margin-bottom: 80px; }
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--rm-gold-600);
+    margin-bottom: 24px;
+  }
+  h1 {
+    font-size: clamp(2.4rem, 1.5rem + 3.5vw, 3.6rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--rm-green-900);
+    margin: 0 0 24px;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: 22px;
+    line-height: 1.55;
+    color: var(--fg-2);
+    max-width: 720px;
+  }
+  .premium-divider {
+    margin: 72px 0;
+  }
+  .meta-row {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+    margin-top: 36px;
+    font-size: 16px;
+    color: var(--fg-3);
+  }
+  .meta-row span strong {
+    display: block;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--rm-green-700);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .section-h {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 36px;
+  }
+  .section-h h2 {
+    font-size: 28px;
+    color: var(--rm-green-900);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .section-h .hint {
+    font-size: 14px;
+    color: var(--fg-3);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+    .page { padding: 64px 28px 96px; }
+  }
+  a.card {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 18px;
+    padding: 32px 32px 30px;
+    transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+    position: relative;
+    overflow: hidden;
+  }
+  a.card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--rm-green-200);
+  }
+  a.card .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  a.card .num {
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    line-height: 1;
+    color: var(--c, var(--rm-green-700));
+    letter-spacing: -0.02em;
+  }
+  a.card .badge {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--fg-3);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-default);
+    background: var(--rm-ivory-warm);
+    font-weight: 600;
+  }
+  a.card h3 {
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--rm-green-900);
+    letter-spacing: -0.015em;
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  a.card .msg {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--fg-2);
+    margin: 0 0 18px;
+  }
+  a.card .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--fg-3);
+    letter-spacing: 0.04em;
+  }
+  a.card .go {
+    color: var(--c, var(--rm-green-700));
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  a.card .go::after {
+    content: "→";
+    transition: transform 0.3s var(--ease-out);
+  }
+  a.card:hover .go::after {
+    transform: translateX(4px);
+  }
+  a.card.theory .num { color: var(--rm-gold-600); }
+  /* Bar accent on the side */
+  a.card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--c, var(--rm-green-600));
+    opacity: 0.0;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  a.card:hover::before { opacity: 1; }
+
+  .foot-block {
+    margin-top: 80px;
+    padding: 36px;
+    background: var(--rm-green-900);
+    color: #fff;
+    border-radius: 20px;
+  }
+  .foot-block h2 {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+  .foot-block p {
+    color: rgba(255,255,255,0.78);
+    font-size: 16px;
+    line-height: 1.65;
+    margin: 0;
+  }
+  .foot-block .promise {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px) {
+    .foot-block .promise { grid-template-columns: 1fr; }
+  }
+  .promise-item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .promise-item strong {
+    display: block;
+    color: var(--rm-gold-300);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <span class="eyebrow">Read Master Academy · 학생 강의 시리즈</span>
+    <h1>Git/GitHub 시작하기 — 코딩 0줄도 OK</h1>
+    <p class="lead">코딩을 처음 배우는 한국 학생을 위한 10편 영상 시리즈의 실습 슬라이드. 강사 화면에 띄워두고 학생이 따라할 수 있도록, 매 단계마다 <em>지금 할 일</em>·<em>Claude에게 부탁할 말</em>·<em>잘 됐는지 확인</em>·<em>안 되면</em> 4가지를 분리된 슬라이드로 보여줍니다.</p>
+    <div class="meta-row">
+      <span><strong>분량</strong>편당 15분 · 12~18장</span>
+      <span><strong>대상</strong>코딩 처음 배우는 대학생/고등학생</span>
+      <span><strong>도구</strong>GitHub · GitHub Desktop · Claude.ai</span>
+    </div>
+  </header>
+
+  <div class="premium-divider"></div>
+
+  <section>
+    <div class="section-h">
+      <h2>전체 10편</h2>
+      <span class="hint">클릭하면 슬라이드가 열려요</span>
+    </div>
+    <div class="grid">
+
+      <a class="card theory" href="00-why-git.html" style="--c: var(--rm-gold-600);">
+        <div class="top">
+          <span class="num">00</span>
+          <span class="badge">이론 · 15분</span>
+        </div>
+        <h3>Git이 뭐예요? 왜 학생도 알아야 할까요?</h3>
+        <p class="msg">버전 관리·잔디·평생 무료 URL — 시리즈를 시작하기 전 “왜”를 단단히.</p>
+        <div class="foot"><span>실습 없음</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="01-setup.html" style="--c: var(--rm-green-700);">
+        <div class="top">
+          <span class="num">01</span>
+          <span class="badge">셋업 · 15분</span>
+        </div>
+        <h3>환경 만들기 — GitHub · Desktop · Claude</h3>
+        <p class="msg">5번의 회원가입 + 1번의 설치. 한 번만 하면 시리즈 끝까지 재사용.</p>
+        <div class="foot"><span>5개 계정 · 1개 설치</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="02-first-commit.html" style="--c: var(--rm-gold-500);">
+        <div class="top">
+          <span class="num">02</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>첫 저장소, 첫 commit</h3>
+        <p class="msg">수정 → commit → push 세 단계. Git 사용의 90%는 이 흐름.</p>
+        <div class="foot"><span>repo 1개 · commit 1개</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="03-profile-readme.html" style="--c: var(--rm-green-600);">
+        <div class="top">
+          <span class="num">03</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>마크다운으로 자기소개 페이지</h3>
+        <p class="msg">username과 똑같은 이름의 repo는 특별 — 프로필 첫 화면에 자동 노출.</p>
+        <div class="foot"><span>특별 repo · 명함 URL</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="04-ai-log.html" style="--c: var(--rm-gold-700);">
+        <div class="top">
+          <span class="num">04</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>AI 대화를 학습 일지로</h3>
+        <p class="msg">흘려보낸 Claude 답을 commit하면 1년 후 내 성장 일기.</p>
+        <div class="foot"><span>learning-log · 7일 챌린지</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="05-branch-pr.html" style="--c: var(--rm-green-800);">
+        <div class="top">
+          <span class="num">05</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>Branch와 Pull Request</h3>
+        <p class="msg">혼자 작업해도 PR을 쓰는 이유 — 변경을 한눈에 보고 결정하는 습관.</p>
+        <div class="foot"><span>본인 PR 머지</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="06-ai-review.html" style="--c: var(--rm-gold-600);">
+        <div class="top">
+          <span class="num">06</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>AI에게 코드 리뷰 시키기</h3>
+        <p class="msg">답을 주는 도구가 아니라, 나를 검토해 주는 친구로 AI를 쓰는 법.</p>
+        <div class="foot"><span>PR · diff · Claude 코멘트</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="07-issues-pm.html" style="--c: var(--rm-green-700);">
+        <div class="top">
+          <span class="num">07</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>Issue로 학습 계획 관리하기</h3>
+        <p class="msg">Issue·Label·Project board로 노션 못지않은 학습 PM 보드를.</p>
+        <div class="foot"><span>5 Issue · 3 Label · 보드 1</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="08-conflicts.html" style="--c: var(--rm-gold-800);">
+        <div class="top">
+          <span class="num">08</span>
+          <span class="badge">실습 · 15분</span>
+        </div>
+        <h3>충돌(Conflict) 만들고 풀기</h3>
+        <p class="msg">일부러 충돌을 만들어 보면 평생 안 무서워져요. Git은 데이터를 안 잃습니다.</p>
+        <div class="foot"><span>의도적 충돌 1회</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+      <a class="card" href="09-portfolio-pages.html" style="--c: var(--rm-green-600);">
+        <div class="top">
+          <span class="num">09</span>
+          <span class="badge">실습 · 15분 ★</span>
+        </div>
+        <h3>GitHub Pages로 포트폴리오 공개</h3>
+        <p class="msg">8편 동안 만든 모든 commit이 공개 URL 한 줄로 — 이력서에 들어갈 자산.</p>
+        <div class="foot"><span>공개 사이트 URL ★</span><span class="go">슬라이드 열기</span></div>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="foot-block">
+    <h2>9편이 끝났을 때 학생이 가지게 되는 것</h2>
+    <p>9개 repository, 자기소개 URL, 학습 일지 보관소, AI 리뷰 받은 PR 1개, 학습 PM 보드, 충돌 해결 경험, 그리고 — 무료·평생인 공개 포트폴리오 사이트 URL.</p>
+    <div class="promise">
+      <div class="promise-item"><strong>매일 1 commit</strong>다른 건 안 해도 잔디만으로 1년이면 365개의 작은 결과물.</div>
+      <div class="promise-item"><strong>AI는 거울</strong>답이 아니라 내 결과물의 리뷰를 받는 도구로 길들이기.</div>
+      <div class="promise-item"><strong>URL이 자산</strong>이력서·카톡 프로필·인스타 바이오에 들어가는 한 줄.</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

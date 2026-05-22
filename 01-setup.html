@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>1편 · 환경 만들기 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-green-700);
+    --chapter-accent-soft: var(--rm-green-100);
+  }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 18px;
+  }
+  .setup-grid .item {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+  .setup-grid .item .n {
+    font-family: 'Geist', sans-serif;
+    color: var(--chapter-accent);
+    font-weight: 700;
+    font-size: 30px;
+    letter-spacing: -0.02em;
+  }
+  .setup-grid .item h4 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--rm-green-900);
+    letter-spacing: -0.005em;
+  }
+  .setup-grid .item .min {
+    font-size: 16px;
+    color: var(--rm-gold-700);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .setup-grid .item .desc {
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--fg-3);
+    margin: 0;
+  }
+  .setup-grid .item.opt { background: var(--rm-ivory-warm); border-style: dashed; }
+  .setup-grid .item.opt .n { color: var(--rm-text-muted); }
+
+  /* signup mock */
+  .mock-form {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid var(--border-default);
+    padding: 36px;
+    box-shadow: var(--shadow-md);
+    font-family: 'Geist', sans-serif;
+  }
+  .mock-form .field { margin-bottom: 22px; }
+  .mock-form .field label {
+    display: block;
+    font-size: 22px;
+    color: var(--rm-text-secondary);
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+  .mock-form .field .input {
+    background: var(--rm-ivory-warm);
+    border: 1.5px solid var(--border-default);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-size: 26px;
+    color: var(--rm-text-primary);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .mock-form .field .input.green { border-color: var(--rm-green-500); color: var(--rm-green-800); background: var(--rm-green-50); }
+  .mock-form .submit {
+    background: var(--rm-green-700);
+    color: #fff;
+    padding: 18px 32px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"안녕하세요. 오늘은 본격적인 실습 전에 환경부터 만들 거예요. 솔직히 말씀드리면 오늘이 시리즈에서 가장 지루한 편이에요. 다섯 번의 회원가입과 한 번의 프로그램 설치만 하면 됩니다. 한 번만 하면 다시는 안 해요. 다음 편부터는 손에 잡히는 결과가 나오니까, 오늘은 영상 일시정지 마음껏 누르시면서 천천히 따라와 주세요.",
+"오늘 만들 다섯 가지를 미리 보여드릴게요. GitHub 계정, 학생 인증 신청, GitHub Desktop 프로그램, Claude 계정, 그리고 옵션으로 GitHub Copilot. 마지막 Copilot은 학생 인증 결과를 기다린 다음에야 신청 가능하니까, 오늘 영상에서는 ‘신청만 해두기’ 단계까지 진행합니다.",
+"먼저 GitHub 계정부터. 3분이면 됩니다. github.com에 들어가서 오른쪽 위 Sign up 누르고 이메일, 비밀번호, username 입력. 한 가지만 강조드릴게요. username은 ‘평생 쓸 이름’이에요. 본명에 숫자를 붙이거나 영문 별칭, 둘 중 하나 추천합니다. 너무 어린 시절 닉네임은 절대 쓰지 마세요. 미래의 내가 후회합니다.",
+"username 짓다가 막히시면 Claude한테 도움 받으세요. 이런 식으로 부탁하시면 됩니다. ‘저는 한국 대학생이고 영어 교육 전공이에요. GitHub username으로 쓸 만한 영어 단어 5개 추천해 주세요. 평생 쓸 거라서 너무 어리거나 유행 타는 건 빼 주세요.’ 본명을 활용해도 좋고 아예 별칭도 OK 라고 알려 주시면 더 좋고요.",
+"잘 됐는지 확인은 간단해요. 브라우저에서 github.com/내username 주소로 들어가서 본인 프로필 페이지가 나오면 끝. 만약 username already taken이 나오면 숫자나 단어 1개를 더 붙이시고요. 이메일 인증 코드가 안 오면 스팸함 확인 또는 학교 메일 말고 개인 Gmail로 다시 시도하세요. 영어 UI가 어렵다고 느끼시면 브라우저 자동 번역 켜시면 됩니다. 익숙해지면 영어가 더 빠른 순간이 와요.",
+"두 번째, 학생 인증. 이건 2분만 신청해 두면 결과는 며칠 후에 나옵니다. 왜 신청해야 하냐. GitHub Copilot이 보통 월 10달러인데 학생은 무료. Pro 기능도 무료. 외부 서비스 50개 이상도 같이 무료가 돼요. education.github.com/discount_requests/application 들어가셔서 학교 이메일, 학교 정보, 학생증 사진 — 사진은 선택이지만 있으면 승인이 훨씬 빨라져요 — 업로드하고 신청. 학교 이메일이 없는 분들, 휴학이거나 검정고시거나 홈스쿨링이라면 학생증 사진만으로도 대체 가능합니다.",
+"세 번째가 오늘의 핵심이에요. GitHub Desktop 설치. 대부분의 Git 강의가 터미널 명령어부터 시작해요. 이 시리즈는 다릅니다. 클릭으로 Git을 쓰는 무료 프로그램, GitHub Desktop을 씁니다. 명령어는 나중에 원하실 때 배우시면 돼요. desktop.github.com 들어가서 본인 OS 맞춰 다운로드, 설치, 실행, Sign in to GitHub.com 누르면 브라우저가 열리고 인증 끝나면 다시 앱으로 돌아옵니다. Name과 Email이 자동으로 채워지면 Finish.",
+"설치 단계에서 자주 막히는 부분들이에요. Linux 사용자는 공식 미지원이라 shiftkey라는 비공식 빌드 써야 하고요. Mac에서 ‘확인되지 않은 개발자’ 경고 뜨면 시스템 환경설정에서 보안 설정 한 번 풀어주셔야 합니다. 인증 후에 흰 화면만 나오면 앱 재시작하시고 다시 시도해 보세요.",
+"네 번째, Claude 계정. 이 시리즈에서 막힐 때마다 Claude한테 물어볼 거예요. ChatGPT도 됩니다만 Claude를 우선 추천하는 이유는 한국어가 자연스럽고, 무료 plan으로도 하루 30회 정도는 충분하고, 코드 설명을 잘해줘요. claude.ai 가서 Sign up, Google 계정이나 이메일로 가입, 전화번호 인증 — 한국 번호 OK — 끝.",
+"가입 후 첫 인사를 이렇게 해두시는 걸 추천드려요. ‘저는 코딩 처음 배우는 한국 대학생이에요. 앞으로 Git/GitHub 실습 강의 들으면서 막힐 때마다 질문할 거예요. 답할 때 다음 원칙을 지켜 주세요. 한국어로 답해 주세요. 명령어가 아니라 클릭 순서로 알려 주세요. 모르면 솔직히 모릅니다라고 해 주세요. 답이 길어지면 단계별 번호로 정리해 주세요.’ 이렇게 한 번만 시켜두면 그 다음부터 대화가 훨씬 편해져요.",
+"다섯 번째는 옵션이에요. GitHub Copilot Education. 학생 인증이 승인된 후에야 가능한 단계라서 오늘은 신청만 안 해도 됩니다. 며칠 후에 학생 인증 이메일이 오면 그때 github.com/features/copilot 가서 ‘Get GitHub Copilot Free’ 누르시면 돼요. 결제 정보는 안 넣어도 됩니다. 본 시리즈에서는 6편 AI 리뷰 편에서 처음 활용할 거예요. 지금은 그냥 ‘있다는 것만 알아두기’.",
+"오늘 진짜 마지막으로 한 가지 더 부탁드려요. 다음 편 — 2편 — 에서 자기소개 README를 만들 때 ‘내용’이 필요합니다. 메모장 하나 열어서 한국어로 적어두세요. 이름, 학교 학년, 관심 분야, 좋아하는 거 3개, 연락처. 영어로 적을 필요 전혀 없습니다. Claude가 다음 편에서 마크다운으로 변환해줄 거예요.",
+"오늘 다섯 번의 회원가입과 한 번의 설치 끝났습니다. 다음 영상 보기 전에 오늘 만든 세 개 계정 — GitHub, Claude, 그리고 GitHub Desktop 로그인 — 모두 다시 잘 들어가지는지 확인만 해주세요. 2편부터는 진짜 손으로 따라하는 실습입니다. 그럼 2편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-green-300);">01편 · 셋업</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 01 · Setup</span>
+      <h1 class="deck-title">환경 만들기 —<br><span style="color: var(--rm-gold-400);">GitHub · Desktop</span><br>· Claude</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">시리즈에서 가장 지루한 한 편. 한 번만 하면 다시는 안 합니다.<br>다음 편부터 손에 잡히는 결과가 나옵니다.</p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">실습</div><div style="font-size: 36px; color: #fff; font-weight: 600;">계정 5 + 설치 1</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">사전 준비</div><div style="font-size: 36px; color: #fff; font-weight: 600;">학교 이메일</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-green-200); letter-spacing: -0.04em; opacity: 0.95;">01</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Overview - 5 + 1 -->
+<section class="slide-tint" data-label="01 오늘의 5+1">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 만들 것 미리보기</span>
+    <span class="brand">02 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">오늘의 체크포인트 · 5+1</span>
+      <h2 class="h2" style="margin-top: 20px;">5번의 회원가입 + 1번의 설치.<br>그게 전부.</h2>
+    </div>
+    <div class="setup-grid" style="align-self: center;">
+      <div class="item">
+        <span class="n">1.1</span>
+        <span class="min">3분</span>
+        <h4>GitHub 계정 만들기</h4>
+        <p class="desc">github.com → Sign up. 평생 쓸 username.</p>
+      </div>
+      <div class="item">
+        <span class="n">1.2</span>
+        <span class="min">2분 + 며칠 대기</span>
+        <h4>학생 인증 신청</h4>
+        <p class="desc">학교 이메일 + 학생증으로 Copilot 무료.</p>
+      </div>
+      <div class="item">
+        <span class="n">1.3</span>
+        <span class="min">3분</span>
+        <h4>GitHub Desktop 설치</h4>
+        <p class="desc">클릭으로 Git 쓰는 무료 프로그램.</p>
+      </div>
+      <div class="item">
+        <span class="n">1.4</span>
+        <span class="min">2분</span>
+        <h4>Claude 계정 만들기</h4>
+        <p class="desc">막힐 때마다 한국어로 물어보는 친구.</p>
+      </div>
+      <div class="item opt">
+        <span class="n">1.5</span>
+        <span class="min">옵션</span>
+        <h4>Copilot Education</h4>
+        <p class="desc">학생 인증 승인 후에 활성화. 오늘은 X.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STEP 1.1 — GitHub Account ═══════ -->
+
+<!-- 3. 1.1 Section header -->
+<section class="slide-section" data-label="02 1.1 · GitHub 계정">
+  <div class="slide-chrome-top">
+    <span class="ch">1.1 · GitHub 계정</span>
+    <span class="brand">03 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 1.1 · 3분</span>
+    <h1 class="deck-title" style="margin-top: 32px;">GitHub 계정 만들기</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1100px; font-size: 36px;">github.com → Sign up. 시리즈 끝까지 같이 갈 username을 결정합니다.</p>
+  </div>
+</section>
+
+<!-- 4. 1.1 지금 할 일 -->
+<section class="slide-tint" data-label="03 1.1 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">1.1 지금 할 일</span>
+    <span class="brand">04 / 14</span>
+  </div>
+  <div class="col-asymm-r" style="height: 100%; align-items: center;">
+    <div>
+      <span class="eyebrow">Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 16px; margin-bottom: 32px; font-size: 56px;">github.com에서 Sign up.</h2>
+      <ol class="ord">
+        <li><strong style="color: var(--rm-green-900);">https://github.com</strong> 접속</li>
+        <li>오른쪽 위 <span class="kbd">Sign up</span> 클릭</li>
+        <li>이메일 · 비밀번호 · username 입력</li>
+        <li>이메일 인증 코드 입력</li>
+        <li>가입 완료</li>
+      </ol>
+    </div>
+    <div>
+      <div class="mock-form">
+        <div style="font-size: 18px; color: var(--rm-text-muted); margin-bottom: 24px; letter-spacing: 0.1em; text-transform: uppercase;">github.com / signup</div>
+        <div class="field">
+          <label>Email</label>
+          <div class="input">jisoo@univ.ac.kr</div>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <div class="input">••••••••••••••</div>
+        </div>
+        <div class="field">
+          <label>Username <span style="color: var(--rm-gold-700); font-family: 'Pretendard'; font-weight: 500; font-size: 18px;">— 평생 쓸 이름!</span></label>
+          <div class="input green">jisoo-kim-2026</div>
+        </div>
+        <div class="submit">Create account</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 1.1 Claude 부탁할 말 -->
+<section class="slide-white" data-label="04 1.1 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">1.1 Claude에게 부탁할 말</span>
+    <span class="brand">05 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · Claude에게 부탁할 말</span>
+      <h2 class="h2" style="margin-top: 20px;">Username 짓기 막힐 때 — 이렇게 보내세요.</h2>
+    </div>
+    <div class="prompt" style="font-size: 28px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+저는 한국 대학생이고 영어 교육 전공이에요.
+GitHub username으로 쓸 만한 영어 단어 <strong style="color: var(--rm-gold-700);">5개</strong> 추천해 주세요.
+
+조건:
+- 평생 쓸 거라서 <strong style="color: var(--rm-gold-700);">너무 어리거나 유행 타는</strong> 건 빼 주세요.
+- 본명 “김지수”를 활용해도 좋고, 아예 별칭도 OK.
+- 너무 흔한 단어 (예: jisoo123) 는 피해 주세요.</div>
+  </div>
+</section>
+
+<!-- 6. 1.1 확인 + 안 되면 -->
+<section class="slide-tint" data-label="05 1.1 · 확인 / 안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">1.1 확인 / 안 되면</span>
+    <span class="brand">06 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4 · 확인 · 안 되면</span>
+      <h2 class="h2" style="margin-top: 20px;">됐는지 확인 → 안 되면 표 보고 해결.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 26px; gap: 16px;">
+          <li>브라우저에서 <span class="tag">github.com/&lt;내username&gt;</span> 접속 → 본인 프로필 페이지가 나옴</li>
+          <li>오른쪽 위 동그란 아바타에 본인 이니셜 또는 사진</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <thead><tr><th>증상</th><th>해결</th></tr></thead>
+          <tbody>
+            <tr><td><em>“Username already taken”</em></td><td>숫자 1개 추가 (jane-kim → jane-kim-edu)</td></tr>
+            <tr><td>인증 코드 안 옴</td><td>스팸함 / 개인 Gmail로 재시도</td></tr>
+            <tr><td>영어 UI가 어려움</td><td>Chrome 자동 번역 OK · 익숙해지면 영어가 더 빠름</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STEP 1.2 — Student verification ═══════ -->
+<section class="slide-section" data-label="06 1.2 · 학생 인증">
+  <div class="slide-chrome-top">
+    <span class="ch">1.2 · 학생 인증 · 2분</span>
+    <span class="brand">07 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: center; height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 1.2</span>
+      <h1 class="deck-title" style="margin-top: 24px; font-size: 72px;">학생 인증 신청</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 20px;">신청만 하고 결과는 며칠 기다리면 됩니다. <strong style="color: var(--rm-gold-300);">대기하는 동안 시리즈 진행 OK.</strong></p>
+    </div>
+    <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 44px; color: #fff;">
+      <div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 20px;">무료 혜택 — 학생 인증 시</div>
+      <div style="display:grid; gap: 22px; font-size: 28px;">
+        <div style="display:flex; align-items: center; gap: 20px;"><div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 22px; font-weight: 700; width: 80px;">$10/월</div><div>GitHub Copilot 무료</div></div>
+        <div style="display:flex; align-items: center; gap: 20px;"><div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 22px; font-weight: 700; width: 80px;">Pro</div><div>모든 GitHub Pro 기능 무료</div></div>
+        <div style="display:flex; align-items: center; gap: 20px;"><div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 22px; font-weight: 700; width: 80px;">50+</div><div>외부 서비스 (DigitalOcean, JetBrains 등)</div></div>
+      </div>
+      <div class="gold-rule" style="margin: 36px 0 24px;"></div>
+      <div style="font-size: 22px; color: rgba(255,255,255,0.75);">신청: <span style="font-family: 'JetBrains Mono', monospace; color: var(--rm-gold-300);">education.github.com/discount_requests/application</span></div>
+      <div style="font-size: 22px; color: rgba(255,255,255,0.75); margin-top: 8px;">학생증 사진 업로드 시 → 승인이 <strong style="color: var(--rm-gold-300);">훨씬 빨라짐</strong></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STEP 1.3 — GitHub Desktop ═══════ -->
+<section class="slide-section" data-label="07 1.3 · GitHub Desktop">
+  <div class="slide-chrome-top">
+    <span class="ch">1.3 · GitHub Desktop · 3분</span>
+    <span class="brand">08 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 1.3 · 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">GitHub Desktop 설치</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">대부분 강의는 터미널부터 시작. 이 시리즈는 다릅니다 — <em style="color: var(--rm-gold-400); font-style: normal;">클릭으로 Git을 쓰는 무료 프로그램</em>으로 갑니다.</p>
+    <div class="gold-rule" style="margin: 56px 0 32px; max-width: 600px;"></div>
+    <p style="font-size: 26px; color: rgba(255,255,255,0.6);"><span class="tag" style="background: rgba(201,169,77,0.2); color: var(--rm-gold-300); border-color: rgba(201,169,77,0.4);">desktop.github.com</span> → 본인 OS 다운로드</p>
+  </div>
+</section>
+
+<!-- 9. 1.3 지금 할 일 -->
+<section class="slide-tint" data-label="08 1.3 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">1.3 지금 할 일</span>
+    <span class="brand">09 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">8단계 — 클릭만 따라가면 끝.</h2>
+    </div>
+    <div class="col-2-tight">
+      <ol class="ord tight">
+        <li><span class="tag">desktop.github.com</span> 접속</li>
+        <li><strong>Download for Windows</strong> 또는 <strong>macOS</strong></li>
+        <li>다운로드 파일 실행 → 설치</li>
+        <li>프로그램 실행 → <strong>Sign in to GitHub.com</strong></li>
+      </ol>
+      <ol class="ord tight" style="counter-reset: step 4;">
+        <li>브라우저로 GitHub 로그인 정보 인증</li>
+        <li><strong>Authorize GitHub Desktop</strong> 클릭</li>
+        <li>앱 창으로 자동 복귀 → Name·Email 자동 채워짐</li>
+        <li><strong>Finish</strong> 클릭</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 10. 1.3 확인 + 안 되면 -->
+<section class="slide-white" data-label="09 1.3 · 확인 / 안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">1.3 확인 / 안 되면</span>
+    <span class="brand">10 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">설치 확인 + 운영체제별 함정</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 26px;">
+          <li>첫 화면에 <em>“Let's get started!”</em> 메시지</li>
+          <li>왼쪽 상단 <strong>Current repository</strong> 드롭다운이 보임</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면 — OS별</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td><strong>Linux</strong></td><td>공식 미지원 · 비공식 빌드: <span class="tag">github.com/shiftkey/desktop</span></td></tr>
+            <tr><td><strong>macOS</strong></td><td>“확인되지 않은 개발자” → 시스템 설정 → 보안 → 허용</td></tr>
+            <tr><td><strong>모두</strong></td><td>인증 후 흰 화면 → 앱 재시작 후 재시도</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ STEP 1.4 — Claude ═══════ -->
+<section class="slide-section" data-label="10 1.4 · Claude">
+  <div class="slide-chrome-top">
+    <span class="ch">1.4 · Claude · 2분</span>
+    <span class="brand">11 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 80px; align-items: center; height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 1.4</span>
+      <h1 class="deck-title" style="margin-top: 24px; font-size: 72px;">Claude 계정 만들기</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 20px;">시리즈 내내 막힐 때마다 한국어로 물어볼 친구.</p>
+    </div>
+    <div class="prompt" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.12); color: rgba(255,255,255,0.92);">
+<span class="label" style="color: var(--rm-gold-400);">▶ Claude 첫 인사 — 이렇게 한 번 시켜두면 그 다음부터 편함</span>
+저는 코딩 처음 배우는 한국 대학생이에요.
+앞으로 Git/GitHub 실습 강의를 들으면서 막힐 때마다 질문할 거예요.
+답할 때 다음 원칙을 지켜 주세요:
+
+<span style="color: var(--rm-gold-300);">1.</span> 한국어로 답해 주세요.
+<span style="color: var(--rm-gold-300);">2.</span> 명령어가 아니라 <strong style="color: var(--rm-gold-300);">클릭 순서</strong>로 알려 주세요 (GitHub Desktop).
+<span style="color: var(--rm-gold-300);">3.</span> 모르면 솔직히 “모릅니다”라고 해 주세요. 추측 X.
+<span style="color: var(--rm-gold-300);">4.</span> 답이 길어지면 단계별 번호로 정리해 주세요.</div>
+  </div>
+</section>
+
+<!-- 12. 1.5 Copilot optional -->
+<section class="slide-tint" data-label="11 1.5 · Copilot 옵션">
+  <div class="slide-chrome-top">
+    <span class="ch">1.5 · Copilot · 옵션</span>
+    <span class="brand">12 / 14</span>
+  </div>
+  <div class="col-asymm-l" style="height: 100%; align-items: center;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 1.5 · 보너스</span>
+      <h2 class="h2" style="margin-top: 24px; margin-bottom: 24px;">GitHub Copilot Education</h2>
+      <p class="lead">학생 인증 결과가 <strong style="color: var(--rm-green-800);">며칠 후 나오면</strong> 활성화. 오늘은 신청 X.</p>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title"><span class="ico">⌚</span>승인된 다음 할 일</div>
+        <ol class="ord tight">
+          <li><span class="tag">github.com/features/copilot</span> 접속</li>
+          <li><strong>Get GitHub Copilot Free</strong> (학생 표시가 있으면 보임)</li>
+          <li>결제 정보 입력 안 함 — 학생 자격 자동 인식</li>
+          <li>활성화 끝</li>
+        </ol>
+        <div class="gold-rule" style="margin: 32px 0;"></div>
+        <p class="small" style="font-size: 22px;">시리즈 <strong style="color: var(--rm-green-800);">6편</strong> AI 코드 리뷰 편에서 처음 활용. 지금은 ‘있다는 것만 알아두기’.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. Bonus — 자기소개 메모 -->
+<section class="slide-white" data-label="12 보너스 · 메모">
+  <div class="slide-chrome-top">
+    <span class="ch">2편을 위해 미리</span>
+    <span class="brand">13 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">보너스 · 다음 편을 위해</span>
+      <h2 class="h2" style="margin-top: 20px;">자기소개 메모, 미리 한국어로 적어두기</h2>
+      <p class="body" style="margin-top: 16px; font-size: 28px;">2편에서 자기소개 README를 만들 때 ‘내용’이 필요해요. 영어로 적을 필요 X. <strong style="color: var(--rm-green-800);">한국어로 적으세요.</strong> Claude가 마크다운으로 바꿔줍니다.</p>
+    </div>
+    <div class="prompt" style="font-size: 28px; max-width: 1400px; align-self: start;">
+<span class="label">📝 메모장 → 이대로 적어두기</span>
+이름: (영어 또는 한글)
+학교 / 학년: (선택)
+관심 분야: (예: 영어 교육, 디자인, 데이터 분석)
+좋아하는 것 3개: (책, 영화, 음악 등)
+연락처: (선택 — 이메일 또는 SNS)</div>
+  </div>
+</section>
+
+<!-- 14. Checklist / next -->
+<section class="slide-tint" data-label="13 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">14 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">1편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px;">한 번만 하면 끝.<br>오늘 만든 계정 모두 다시 로그인되는지 확인.</h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list">
+        <li><span class="box">✓</span>GitHub 계정 생성 + 학생 인증 신청</li>
+        <li><span class="box">✓</span>GitHub Desktop 설치 + 로그인</li>
+        <li><span class="box">✓</span>Claude.ai 계정 (또는 ChatGPT) 준비</li>
+        <li><span class="box">○</span>(옵션) Copilot 활성화 — 승인 후</li>
+        <li><span class="box">○</span>자기소개 메모 한국어로 적어두기</li>
+      </ul>
+      <div class="card green" style="display: flex; gap: 24px; align-items: center; align-self: end;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-green-700); color: #fff; font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-700); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 36px; font-weight: 700; color: var(--rm-green-900); margin-bottom: 4px;">02편 · 첫 저장소, 첫 commit</div>
+          <div style="font-size: 22px; color: var(--fg-2);">손에 잡히는 결과 — 첫 repo + 첫 commit 만들기.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

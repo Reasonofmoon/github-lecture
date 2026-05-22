@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>8편 · 충돌 만들고 풀기 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-gold-800);
+    --chapter-accent-soft: var(--rm-gold-100);
+  }
+
+  /* conflict markers */
+  .conflict-block {
+    background: var(--rm-green-950);
+    border: 1px solid rgba(201,169,77,0.3);
+    border-radius: 14px;
+    padding: 32px 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 26px;
+    line-height: 1.7;
+    color: #e8eee9;
+  }
+  .conflict-block .ours-header {
+    background: rgba(110,189,141,0.18);
+    color: #6fbda3;
+    padding: 4px 12px;
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .conflict-block .separator {
+    background: rgba(201,169,77,0.16);
+    color: var(--rm-gold-300);
+    padding: 4px 12px;
+    display: block;
+    margin: 4px 0;
+    font-weight: 600;
+  }
+  .conflict-block .theirs-header {
+    background: rgba(110,189,141,0.18);
+    color: #6fbda3;
+    padding: 4px 12px;
+    display: block;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .conflict-block .ours {
+    background: rgba(34,134,58,0.25);
+    color: #a3d7c5;
+    padding: 4px 18px;
+    display: block;
+    border-left: 4px solid #6fbda3;
+  }
+  .conflict-block .theirs {
+    background: rgba(207,34,46,0.18);
+    color: #f5b3b0;
+    padding: 4px 18px;
+    display: block;
+    border-left: 4px solid #e89895;
+  }
+
+  .resolve-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .resolve-card {
+    background: #fff;
+    border: 1.5px solid var(--border-default);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .resolve-card.recommended {
+    border-color: var(--rm-gold-500);
+    background: var(--rm-gold-50);
+  }
+  .resolve-card .header {
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rm-gold-700);
+    font-weight: 600;
+    margin-bottom: 12px;
+    font-family: 'Geist', sans-serif;
+  }
+  .resolve-card h4 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    color: var(--rm-green-900);
+  }
+  .resolve-card .result {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    background: #fff;
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: var(--rm-green-800);
+    border: 1px solid var(--rm-green-200);
+    line-height: 1.6;
+  }
+  .resolve-card.recommended .result { background: #fff; }
+
+  .myth-bust {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    align-items: start;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .myth-bust:last-child { border-bottom: none; }
+  .myth-bust .fear {
+    font-size: 24px;
+    font-style: italic;
+    color: var(--rm-text-muted);
+    line-height: 1.45;
+  }
+  .myth-bust .truth {
+    font-size: 24px;
+    color: var(--rm-green-900);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* PR conflict banner */
+  .conflict-banner {
+    background: #ffebe9;
+    border: 1.5px solid #cf222e;
+    border-radius: 10px;
+    padding: 16px 20px;
+    color: #cf222e;
+    font-size: 22px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .conflict-banner::before {
+    content: "✕";
+    width: 28px; height: 28px;
+    background: #cf222e;
+    color: #fff;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"오늘은 대부분의 Git 초보자가 가장 무서워하는 일을 일부러 합니다. 충돌(conflict)이에요. 두려운 메시지 같지만, 알고 나면 Git이 데이터를 지키려고 보내는 안전 신호라는 걸 알게 돼요. 오늘 한 번 만들고 풀어보면 평생 안 무섭게 됩니다. 그게 오늘 영상의 진짜 목적이에요.",
+"충돌이 뭐냐. 친구 둘과 같은 문장을 다르게 고치는 상황을 상상해 보세요. 원본이 ‘나는 학교에 갔다’. 친구 A는 ‘나는 어제 학교에 갔다’로 고침. 친구 B는 ‘나는 학교에 걸어서 갔다’로 고침. 둘 다 같은 문장을 다르게 고쳤어요. 합칠 때 — 어느 쪽을 써야 할까요? 둘 다 살릴까요? Git이 자동으로 결정할 수 없어요. 그래서 사람한테 물어보는 거. 이게 충돌입니다.",
+"흔한 두려움 네 가지를 진실과 비교해 보면. ‘충돌 나면 데이터 잃는 거 아니에요?’ 절대 아니에요. 둘 다 보존하고 사람한테 결정 요청. ‘되돌릴 수 없잖아요?’ 모든 commit은 영구 보존. 충돌 해결도 새 commit이에요. 잘못해도 옛 commit으로 돌아갈 수 있습니다. ‘이상한 기호가 무서워요?’ 부등호 일곱 개, 등호 일곱 개, 부등호 일곱 개. Git이 둘 다 보여주는 방식일 뿐이에요. 무서워할 이유 없어요. ‘내가 망쳐서 PR 못 닫게 되나요?’ PR을 Close without merge도 안전 옵션이에요. 또는 새 PR. 데이터 손실 0%입니다.",
+"오늘 시나리오. 학습용 repo — learning-log나 다른 본인 repo — 에서 README의 같은 줄을 서로 다르게 수정해서 충돌을 발생시킬 거예요. 일부러요. 안전한 환경에서 한 번 경험해 보는 게 목적입니다.",
+"1단계. main에서 변경 push. GitHub Desktop에서 Current branch를 main으로 두시고 README 열어서 줄 하나 추가. ‘## 좋아하는 책’ 그리고 ‘- 어린 왕자’. 두 줄 추가하시고 commit과 push. Summary는 ‘좋아하는 책 추가 (main)’.",
+"2단계. 새 branch에서 같은 줄을 다르게 변경. New branch로 fix 슬래시 favorite-book 만들고, README 열어서 방금 추가한 줄 — ‘- 어린 왕자’ — 을 ‘- Atomic Habits’로 바꿉니다. commit과 Publish branch. Summary는 ‘좋아하는 책을 Atomic Habits로 변경’.",
+"3단계. PR 만들기. GitHub.com에서 Compare and pull request 노란 배너 클릭. Title은 ‘좋아하는 책 수정’ 정도로. Create pull request.",
+"4단계. 충돌 확인. PR 페이지 하단에 빨간 박스가 보일 거예요. ‘This branch has conflicts that must be resolved’. 정상 신호입니다. Git이 둘 다 살리고 사람한테 결정해 달라는 의미예요.",
+"충돌 메시지가 무서우시면 Claude한테 부탁하세요. ‘GitHub PR 페이지에서 This branch has conflicts that must be resolved 라는 빨간 메시지를 받았어요. 무슨 뜻이에요? 저는 main의 README와 새 branch의 README에서 같은 줄을 다르게 수정했어요. 어떻게 해결해야 하는지 초보자에게 한국어로 단계별로 알려주세요.’",
+"이제 8.3 단계, GitHub.com에서 충돌 해결. PR 페이지의 빨간 박스 옆 Resolve conflicts 버튼 클릭. 화면에 이런 내용이 표시돼요. 부등호 일곱 개와 branch 이름. 아래에 새 branch 내용. 등호 일곱 개. 그 다음 main 내용. 부등호 일곱 개 그리고 main.",
+"마커 해석. 부등호 일곱 개와 branch 이름은 ‘여기부터 내 branch 내용’이라는 뜻. 등호 일곱 개는 구분선. 부등호 일곱 개와 main은 ‘여기까지 main 내용’. 둘 다 보여주는 거예요.",
+"이제 결정 + 직접 편집. 세 가지 선택지가 있어요. 첫째, branch 쪽만 살리기 — Atomic Habits만 남기기. 둘째, main 쪽만 살리기 — 어린 왕자만 남기기. 셋째 — 가장 흔한 학생 선택 — 둘 다 살리기. Atomic Habits 그리고 어린 왕자 두 줄.",
+"핵심 — 부등호 일곱 개, 등호 일곱 개, 부등호 일곱 개. 세 줄을 모두 제거해야 합니다. 안 지우면 다음 단계 진행 못 해요. 깨끗한 텍스트만 남겨야 해요.",
+"편집이 막히시면 Claude한테 그대로 보내세요. ‘저는 GitHub 충돌 해결 화면에 있어요. 화면에 다음이 보여요. 저는 둘 다 살리고 싶어요. 어떻게 편집하면 되나요? 마커 줄들은 다 지워야 하나요?’ 충돌 텍스트 복붙해서 보내시면 됩니다.",
+"4단계. Mark as resolved 누르고, Commit merge 누르세요. Commit message는 자동으로 ‘Merge branch main into fix favorite-book’ 같이 채워져 있을 거예요. 그대로 두셔도 OK. 잘 됐는지 확인은 PR 페이지로 자동 복귀하고 빨간 박스가 사라지고 Merge pull request 초록 버튼이 활성화되면 성공이에요.",
+"8.4 단계. PR 머지 + 정리. Merge pull request, Confirm merge, Delete branch. 정리까지 끝내고 나서 GitHub Desktop에서 Current branch를 main으로 바꾸고 Fetch origin, Pull origin 해서 최신 main 동기화. main의 README에 둘 다 살린 내용이 들어가 있는지 확인.",
+"마지막으로 — Git은 절대 데이터를 잃지 않는다 재확인. repo 페이지 상단 메뉴 Commits 들어가시면 commit history가 보입니다. 머지 commit, 원래 변경 commit들. 옛 commit 클릭하면 그 시점의 전체 파일 상태를 볼 수 있어요. URL 복사해서 누구한테나 그 시점의 파일을 공유 가능. Git은 모든 시점의 사진을 영구 보관해요. 충돌 해결도 사진 한 장 더 추가하는 것뿐. 옛 사진은 사라지지 않아요.",
+"축하해요. 충돌을 만들고 해결한 거예요. 이건 개발자 인생에서도 반복되는 일인데, 학생 때 한 번 경험했으니까 다음에 진짜 협업할 때 당황 안 합니다. 다음 편 — 시리즈의 마지막 9편 — 으로 가요. 공개 포트폴리오 사이트 만들 거예요. 그럼 9편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">08편 · 충돌 해결</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 08 · Conflicts</span>
+      <h1 class="deck-title">충돌 만들고<br><span style="color: var(--rm-gold-400);">풀기</span></h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">Git은 <em style="color: var(--rm-gold-300); font-style: normal;">절대 데이터를 잃지 않습니다.</em><br>충돌은 위험이 아니라 안전 장치예요.</p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">방법</div><div style="font-size: 36px; color: #fff; font-weight: 600;">일부러 충돌 1회</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">목적</div><div style="font-size: 36px; color: #fff; font-weight: 600;">평생 안 무서움</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-gold-500); letter-spacing: -0.04em;">08</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 충돌이란 -->
+<section class="slide-tint" data-label="01 충돌 비유">
+  <div class="slide-chrome-top">
+    <span class="ch">8.1 · 충돌이란 · 3분</span>
+    <span class="brand">02 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Step 8.1 · 비유로 이해</span>
+      <h2 class="h2" style="margin-top: 20px;">친구 둘이 같은 문장을 <em style="color: var(--rm-gold-700); font-style: normal;">다르게 고치면</em> — 어느 쪽?</h2>
+    </div>
+    <div class="col-3" style="align-self: center;">
+      <div class="card">
+        <div style="font-size: 22px; color: var(--rm-text-muted); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px;">원본</div>
+        <p style="margin: 0; font-size: 26px; line-height: 1.5; color: var(--rm-text-primary);">나는 학교에 갔다.</p>
+      </div>
+      <div class="card green">
+        <div style="font-size: 22px; color: var(--rm-green-700); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px;">친구 A</div>
+        <p style="margin: 0; font-size: 26px; line-height: 1.5; color: var(--rm-text-primary);">나는 <strong style="color: var(--rm-green-800);">어제</strong> 학교에 갔다.</p>
+      </div>
+      <div class="card gold">
+        <div style="font-size: 22px; color: var(--rm-gold-700); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 14px;">친구 B</div>
+        <p style="margin: 0; font-size: 26px; line-height: 1.5; color: var(--rm-text-primary);">나는 학교에 <strong style="color: var(--rm-gold-700);">걸어서</strong> 갔다.</p>
+      </div>
+    </div>
+    <p class="lead" style="text-align: center; font-size: 30px; max-width: 1400px; margin: 0 auto; color: var(--rm-green-900);">→ Git이 자동으로 결정할 수 없음. <strong>사람한테 물어보는 것</strong> = 충돌.</p>
+  </div>
+</section>
+
+<!-- 3. 흔한 두려움 vs 진실 -->
+<section class="slide-section" data-label="02 두려움 vs 진실">
+  <div class="slide-chrome-top">
+    <span class="ch">핵심 마음가짐</span>
+    <span class="brand">03 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">Mythbusting</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">두려움 4가지 — 모두 잘못된 인식입니다.</h2>
+    </div>
+    <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 24px 36px;">
+      <div class="myth-bust" style="border-color: rgba(255,255,255,0.08);">
+        <div class="fear" style="color: rgba(255,255,255,0.6);">“충돌 나면 데이터 잃는 거 아니에요?”</div>
+        <div class="truth" style="color: #fff;"><span style="color: var(--rm-gold-400);">✓</span> 절대 아님. <strong style="color: var(--rm-gold-300);">둘 다 보존</strong> 후 사람에게 결정 요청.</div>
+      </div>
+      <div class="myth-bust" style="border-color: rgba(255,255,255,0.08);">
+        <div class="fear" style="color: rgba(255,255,255,0.6);">“되돌릴 수 없잖아요”</div>
+        <div class="truth" style="color: #fff;"><span style="color: var(--rm-gold-400);">✓</span> 모든 commit은 <strong style="color: var(--rm-gold-300);">영구 보존</strong>. 잘못해도 옛 commit으로 복귀.</div>
+      </div>
+      <div class="myth-bust" style="border-color: rgba(255,255,255,0.08);">
+        <div class="fear" style="color: rgba(255,255,255,0.6);">“이상한 기호가 무서워요. <code style="color: var(--rm-gold-300);">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code style="color: var(--rm-gold-300);">=======</code>…”</div>
+        <div class="truth" style="color: #fff;"><span style="color: var(--rm-gold-400);">✓</span> Git이 <strong style="color: var(--rm-gold-300);">둘 다 보여주는</strong> 방식. 무서워할 이유 X.</div>
+      </div>
+      <div class="myth-bust" style="border: none;">
+        <div class="fear" style="color: rgba(255,255,255,0.6);">“내가 망쳐서 PR 못 닫게 되나요?”</div>
+        <div class="truth" style="color: #fff;"><span style="color: var(--rm-gold-400);">✓</span> <strong style="color: var(--rm-gold-300);">Close without merge</strong>도 안전 옵션. 데이터 손실 0%.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 8.2 일부러 충돌 만들기 ═══════ -->
+<section class="slide-section" data-label="03 8.2 · 충돌 만들기">
+  <div class="slide-chrome-top">
+    <span class="ch">8.2 · 일부러 충돌 만들기 · 5분</span>
+    <span class="brand">04 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 8.2 · 안전한 환경에서</span>
+    <h1 class="deck-title" style="margin-top: 32px;">README의 같은 줄을<br><em style="color: var(--rm-gold-400); font-style: normal;">다르게</em> 수정.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">사용 repo: <span class="tag" style="background: rgba(201,169,77,0.2); color: var(--rm-gold-300); border-color: rgba(201,169,77,0.4); font-family: 'JetBrains Mono';">learning-log</span> 또는 다른 본인 repo. 시리즈 자산은 손대지 않습니다.</p>
+  </div>
+</section>
+
+<!-- 5. 8.2 4단계 -->
+<section class="slide-tint" data-label="04 8.2 · 4단계">
+  <div class="slide-chrome-top">
+    <span class="ch">8.2 지금 할 일 — 4단계</span>
+    <span class="brand">05 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">main에서 한 번 + branch에서 한 번 = 충돌.</h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <div>
+        <div class="card green" style="margin-bottom: 18px;">
+          <div class="card-title"><span class="ico">1</span>main에서 추가</div>
+          <pre style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 22px; background: #fff; padding: 14px; border-radius: 8px; line-height: 1.5; color: var(--rm-green-800); border: 1px solid var(--rm-green-200);">## 좋아하는 책
+- 어린 왕자</pre>
+          <p class="small" style="font-size: 20px; margin-top: 12px;">commit + push · <span class="tag">좋아하는 책 추가 (main)</span></p>
+        </div>
+        <div class="card gold">
+          <div class="card-title"><span class="ico">2</span>새 branch에서 다르게</div>
+          <p class="small" style="font-size: 20px; margin: 0 0 10px;">New branch: <span class="tag">fix/favorite-book</span></p>
+          <pre style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 22px; background: #fff; padding: 14px; border-radius: 8px; line-height: 1.5; color: var(--rm-gold-700); border: 1px solid var(--rm-gold-200);">## 좋아하는 책
+- Atomic Habits</pre>
+          <p class="small" style="font-size: 20px; margin-top: 12px;">commit + Publish branch</p>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom: 18px;">
+          <div class="card-title"><span class="ico">3</span>PR 만들기</div>
+          <ul class="bul" style="font-size: 22px; gap: 10px;">
+            <li>GitHub.com → “Compare & pull request”</li>
+            <li>Title: <span class="tag">좋아하는 책 수정</span></li>
+            <li><strong>Create pull request</strong></li>
+          </ul>
+        </div>
+        <div class="card" style="background: #fef0f0; border-color: #f1c5c5;">
+          <div class="card-title" style="color: #a04141;"><span class="ico" style="background: #cf222e;">4</span>충돌 확인</div>
+          <div class="conflict-banner">
+            This branch has conflicts that must be resolved
+          </div>
+          <p class="small" style="font-size: 20px; margin-top: 14px;"><strong style="color: var(--rm-green-800);">정상 신호.</strong> Git이 결정해 달라는 의미.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 8.2 Claude 부탁 -->
+<section class="slide-white" data-label="05 8.2 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">8.2 Claude에게 부탁할 말</span>
+    <span class="brand">06 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · 충돌 메시지 무서울 때</span>
+      <h2 class="h2" style="margin-top: 20px;">메시지 그대로 보내면 — 의미 + 해결법 둘 다.</h2>
+    </div>
+    <div class="prompt" style="font-size: 26px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+GitHub PR 페이지에서
+<strong style="color: var(--rm-gold-700);">“This branch has conflicts that must be resolved”</strong>
+라는 빨간 메시지를 받았어요. 무슨 뜻이에요?
+
+저는 main의 README와 새 branch의 README에서
+<strong style="color: var(--rm-gold-700);">같은 줄</strong>을 <strong style="color: var(--rm-gold-700);">다르게</strong> 수정했어요.
+
+어떻게 해결해야 하는지 <strong style="color: var(--rm-gold-700);">초보자에게 한국어로</strong>
+단계별로 알려주세요.
+
+GitHub Desktop이나 GitHub.com 웹 UI 중
+<strong style="color: var(--rm-gold-700);">어느 쪽이 쉬운지</strong>도 알려주세요.</div>
+  </div>
+</section>
+
+<!-- ═══════ 8.3 GitHub.com 충돌 해결 ═══════ -->
+<section class="slide-section" data-label="06 8.3 · 충돌 해결">
+  <div class="slide-chrome-top">
+    <span class="ch">8.3 · GitHub.com에서 해결 · 5분 ★</span>
+    <span class="brand">07 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 8.3 · 오늘의 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">PR 페이지 → <span style="color: var(--rm-gold-400);">Resolve conflicts</span></h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">버튼 누르면 <em style="color: var(--rm-gold-400); font-style: normal;">충돌 마커</em>가 보이는 편집 화면으로.</p>
+  </div>
+</section>
+
+<!-- 8. 충돌 마커 화면 -->
+<section class="slide-tint" data-label="07 충돌 마커">
+  <div class="slide-chrome-top">
+    <span class="ch">8.3 충돌 마커 보기</span>
+    <span class="brand">08 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">2단계 · 마커 해석</span>
+      <h2 class="h2" style="margin-top: 20px;">셋이 한 세트 — <code>&lt;&lt;&lt;</code> · <code>===</code> · <code>&gt;&gt;&gt;</code>.</h2>
+    </div>
+    <div class="col-asymm-r">
+      <div class="conflict-block">## 좋아하는 책
+<span class="ours-header">&lt;&lt;&lt;&lt;&lt;&lt;&lt; fix/favorite-book</span>
+<span class="ours">- Atomic Habits</span>
+<span class="separator">=======</span>
+<span class="theirs">- 어린 왕자</span>
+<span class="theirs-header">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></div>
+      <div>
+        <table class="tbl" style="font-size: 22px;">
+          <thead><tr><th>마커</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td><code style="background: rgba(110,189,141,0.18); padding: 4px 8px; border-radius: 4px;">&lt;&lt;&lt;&lt;&lt;&lt;&lt; fix/favorite-book</code></td><td>여기부터 <strong>내 branch</strong> 내용</td></tr>
+            <tr><td><code style="background: rgba(201,169,77,0.16); padding: 4px 8px; border-radius: 4px;">=======</code></td><td>구분선</td></tr>
+            <tr><td><code style="background: rgba(110,189,141,0.18); padding: 4px 8px; border-radius: 4px;">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code></td><td>여기까지 <strong>main</strong> 내용</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="margin-top: 24px; font-size: 22px;">
+          → Git은 자동으로 결정 못 함. <em style="color: var(--rm-gold-700); font-style: normal;">둘 다 보여주고 사람에게 선택해 달라</em>는 매너.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. 8.3 결정 옵션 3개 -->
+<section class="slide-white" data-label="08 8.3 · 결정 3옵션">
+  <div class="slide-chrome-top">
+    <span class="ch">8.3 결정 + 직접 편집</span>
+    <span class="brand">09 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>3단계 · 결정 + 편집</span>
+      <h2 class="h2" style="margin-top: 20px;">학생이 가장 흔히 고르는 건 <em style="color: var(--rm-gold-700); font-style: normal;">선택지 C — 둘 다 살리기.</em></h2>
+    </div>
+    <div class="resolve-options">
+      <div class="resolve-card">
+        <div class="header">선택지 A</div>
+        <h4>branch 쪽만 살리기</h4>
+        <div class="result">## 좋아하는 책
+- Atomic Habits</div>
+      </div>
+      <div class="resolve-card">
+        <div class="header">선택지 B</div>
+        <h4>main 쪽만 살리기</h4>
+        <div class="result">## 좋아하는 책
+- 어린 왕자</div>
+      </div>
+      <div class="resolve-card recommended">
+        <div class="header">선택지 C ★ 가장 흔함</div>
+        <h4>둘 다 살리기</h4>
+        <div class="result">## 좋아하는 책
+- Atomic Habits
+- 어린 왕자</div>
+      </div>
+    </div>
+    <div class="callout" style="background: #ffebe9; border-color: #cf222e; color: #cf222e; max-width: 1500px;">
+      <strong>핵심:</strong> <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 세 줄을 <strong>모두 제거</strong>해야 합니다. 안 지우면 다음 단계 진행 불가.
+    </div>
+  </div>
+</section>
+
+<!-- 10. 8.3 Mark as resolved + 확인 -->
+<section class="slide-tint" data-label="09 8.3 · resolved + 확인">
+  <div class="slide-chrome-top">
+    <span class="ch">8.3 Mark as resolved → Commit merge</span>
+    <span class="brand">10 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 (이어서) + 3 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">4단계 — 정리 → 표시 → 머지 commit.</h2>
+    </div>
+    <div class="col-asymm-r">
+      <ol class="ord">
+        <li>마커 없는 깨끗한 상태 확인</li>
+        <li>우측 위 <strong>Mark as resolved</strong></li>
+        <li>화면 가운데 <strong>Commit merge</strong></li>
+        <li>commit message 자동:<br><span class="tag">Merge branch 'main' into fix/favorite-book</span></li>
+      </ol>
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 24px;">
+          <li>PR 페이지로 자동 복귀</li>
+          <li>빨간 박스 <strong>사라짐</strong></li>
+          <li><strong>Merge pull request</strong> 초록 버튼 활성화</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 8.4 머지 + 정리 ═══════ -->
+<section class="slide-white" data-label="10 8.4 · 머지 + 정리">
+  <div class="slide-chrome-top">
+    <span class="ch">8.4 · PR 머지 + 정리 · 1분</span>
+    <span class="brand">11 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 8.4</span>
+      <h2 class="h2" style="margin-top: 20px;">5편 패턴 그대로 — 머지 + branch 삭제 + main 동기화.</h2>
+    </div>
+    <div class="col-asymm-l">
+      <ol class="ord">
+        <li><strong>Merge pull request</strong> → <strong>Confirm merge</strong></li>
+        <li><strong>Delete branch</strong> (정리)</li>
+        <li>GitHub Desktop → Current branch <span class="tag">main</span></li>
+        <li><strong>Fetch origin</strong> → <strong>Pull origin</strong> (최신 main 동기화)</li>
+      </ol>
+      <div>
+        <div style="font-size: 22px; color: var(--rm-text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; font-weight: 600;">main 의 README — 머지 후</div>
+        <pre style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 24px; background: var(--rm-green-50); padding: 24px 28px; border-radius: 10px; line-height: 1.6; color: var(--rm-green-800); border: 1.5px solid var(--rm-green-200);">## 좋아하는 책
+- Atomic Habits
+- 어린 왕자</pre>
+        <p class="small" style="margin-top: 14px; font-size: 22px; color: var(--rm-green-700);">→ 둘 다 보존된 모습.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 8.5 데이터 안 잃는다 재확인 -->
+<section class="slide-section" data-label="11 8.5 · 데이터 안전">
+  <div class="slide-chrome-top">
+    <span class="ch">8.5 · 데이터 안 잃는다 재확인 · 1분</span>
+    <span class="brand">12 / 14</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 48px;">
+    <span class="eyebrow light">옛 commit 보기</span>
+    <div class="pull-quote" style="font-size: 56px; padding-left: 60px;">Git은 모든 시점의 사진을<br><em style="color: var(--rm-gold-400); font-style: normal;">영구 보관합니다.</em><br>충돌 해결도 사진 한 장 더 추가일 뿐.</div>
+    <div class="col-2-tight" style="max-width: 1500px;">
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">repo 상단 메뉴</div>
+        <div style="color: #fff; font-size: 26px; line-height: 1.5;"><strong style="color: var(--rm-gold-300);">Commits</strong> 들어가면 commit history 전부</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">옛 commit 클릭</div>
+        <div style="color: #fff; font-size: 26px; line-height: 1.5;">그 시점의 <strong style="color: var(--rm-gold-300);">전체 파일 상태</strong>를 보고 URL 공유</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. 충돌 해결 4가지 마음가짐 -->
+<section class="slide-tint" data-label="12 4가지 마음가짐">
+  <div class="slide-chrome-top">
+    <span class="ch">8.6 · 충돌 해결의 4가지 마음가짐</span>
+    <span class="brand">13 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">정리</span>
+      <h2 class="h2" style="margin-top: 20px;">평생 안 무서울 자신감 — 4가지만 기억.</h2>
+    </div>
+    <div class="col-2-tight" style="align-self: start;">
+      <div class="card green">
+        <div class="card-title"><span class="ico">1</span>데이터 손실 0%</div>
+        <p class="body" style="margin: 0; font-size: 24px;">Git은 둘 다 보존합니다. 무엇을 해도 옛 commit은 남아 있어요.</p>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="ico">2</span>마커 줄은 반드시 제거</div>
+        <p class="body" style="margin: 0; font-size: 24px;"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> 세 줄 삭제.</p>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="ico">3</span>결정은 사람의 일</div>
+        <p class="body" style="margin: 0; font-size: 24px;">Git이 자동으로 못 하니까 — 물어보는 것입니다.</p>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="ico">4</span>모르면 Claude</div>
+        <p class="body" style="margin: 0; font-size: 24px;">충돌 텍스트 복붙 → 한국어로 왜 났고 어떻게 해결인지 설명.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Checklist + next -->
+<section class="slide-section" data-label="13 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">14 / 14</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">8편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">개발자 인생에서도 반복되는 일 — <em style="color: var(--rm-gold-400); font-style: normal;">학생 때 한 번 해두면 끝.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list" style="color: rgba(255,255,255,0.9);">
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">의도적 충돌 만들기 (같은 줄 다르게 수정)</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">conflict UI 화면 확인</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">Claude에게 conflict 텍스트 복붙</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">resolve → commit → push</span></li>
+      </ul>
+      <div style="background: rgba(201,169,77,0.15); border: 2px solid var(--rm-gold-500); border-radius: 18px; padding: 36px; align-self: end; display: flex; gap: 24px; align-items: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-500); color: var(--rm-green-950); font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">★</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상 — 시리즈의 마지막</div>
+          <div style="font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 4px;">09편 · GitHub Pages 포트폴리오</div>
+          <div style="font-size: 22px; color: rgba(255,255,255,0.7);">평생 본인 명함 URL이 생깁니다.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

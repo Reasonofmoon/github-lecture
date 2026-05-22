@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>5편 · Branch와 Pull Request — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-green-800);
+    --chapter-accent-soft: var(--rm-green-100);
+  }
+
+  /* branch diagram */
+  .branch-diag {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    padding: 64px 56px;
+    position: relative;
+  }
+  .branch-line {
+    display: grid;
+    grid-template-columns: 80px repeat(8, 1fr);
+    align-items: center;
+    gap: 0;
+  }
+  .branch-line .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 24px;
+    color: var(--rm-text-secondary);
+    font-weight: 600;
+  }
+  .branch-line .label .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--rm-green-50);
+    color: var(--rm-green-800);
+    border: 1px solid var(--rm-green-200);
+    font-size: 18px;
+    margin-left: 8px;
+  }
+  .branch-line.main .commit { background: var(--rm-green-700); }
+  .branch-line.feat .commit { background: var(--rm-gold-600); }
+  .commit {
+    width: 28px; height: 28px; border-radius: 50%;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .commit-label {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--rm-text-muted);
+    margin-top: 6px;
+  }
+  .branch-connector {
+    position: absolute;
+    height: 4px;
+    border-radius: 2px;
+    z-index: 1;
+  }
+
+  /* Branch naming convention */
+  .conv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+  .conv-card {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    padding: 24px 28px;
+  }
+  .conv-card .prefix {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 32px;
+    color: var(--rm-gold-700);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .conv-card .meaning {
+    font-size: 22px;
+    color: var(--rm-text-secondary);
+    margin-bottom: 14px;
+  }
+  .conv-card .ex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    color: var(--rm-green-800);
+    background: var(--rm-green-50);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--rm-green-200);
+  }
+
+  /* PR page mock */
+  .pr-mock {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .pr-mock .pr-header {
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--border-default);
+  }
+  .pr-mock .pr-title {
+    font-size: 28px;
+    color: var(--rm-text-primary);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .pr-mock .pr-title .num { color: var(--rm-text-muted); font-weight: 400; }
+  .pr-mock .pr-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    font-size: 18px;
+    color: var(--rm-text-muted);
+  }
+  .pr-mock .pr-tabs {
+    display: flex;
+    padding: 0 28px;
+    background: #fafbfc;
+    border-bottom: 1px solid var(--border-default);
+    font-size: 18px;
+  }
+  .pr-mock .pr-tabs .tab {
+    padding: 16px 14px;
+    color: var(--rm-text-muted);
+    cursor: pointer;
+    position: relative;
+    font-weight: 500;
+  }
+  .pr-mock .pr-tabs .tab.active {
+    color: var(--rm-text-primary);
+    font-weight: 600;
+  }
+  .pr-mock .pr-tabs .tab.active::after {
+    content: ""; position: absolute; bottom: -1px; left: 0; right: 0;
+    height: 2px; background: var(--rm-gold-600);
+  }
+  .pr-mock .pr-body {
+    padding: 24px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    line-height: 1.7;
+  }
+  .pr-mock .pr-body .diff-add {
+    background: #e6ffec;
+    color: #1f883d;
+    border-left: 3px solid #1f883d;
+    padding: 4px 12px;
+    font-weight: 500;
+    border-radius: 0;
+  }
+  .pr-mock .pr-body .diff-del {
+    background: #ffebe9;
+    color: #cf222e;
+    border-left: 3px solid #cf222e;
+    padding: 4px 12px;
+    border-radius: 0;
+  }
+  .pr-mock .pr-body .diff-context {
+    color: var(--rm-text-secondary);
+    padding: 4px 12px;
+  }
+  .pr-mock .merge-area {
+    padding: 22px 28px;
+    border-top: 1px solid var(--border-default);
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .merge-btn {
+    background: #8250df;
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .merge-options {
+    background: #fff;
+    color: var(--rm-text-primary);
+    border: 1px solid var(--border-default);
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 18px;
+  }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"오늘은 Git의 진짜 무기를 배웁니다. branch예요. 책의 다중 결말, 게임의 세이브 슬롯 같은 거. 무엇을 잘못해도 원본은 안전하게 두는 마법. 그리고 그걸 잘 정리해서 합치는 게 Pull Request, 줄여서 PR이에요. 오늘 본인이 만든 PR을 본인이 머지하는 경험을 할 겁니다. 협업 워크플로의 핵심을 혼자 체험하는 셈이에요.",
+"branch가 뭐냐. 비유로 설명드리면 — 지금 main이라는 기본 줄기가 있어요. 이게 완성된 책의 줄거리예요. 새 시도를 하고 싶을 때, 잘 될지 모를 때, 가지를 쳐서 그쪽에서만 글을 쓰는 거예요. 잘 됐으면 줄기와 합치고, 별로면 가지를 자르면 끝. 그래서 main은 항상 안전하고, branch는 부담 없이 실험할 수 있어요.",
+"오늘의 시나리오. 3편에서 만든 자기소개 repo — username 슬래시 username 형태의 그 특별 repo — 사용합니다. 거기에 좋은 v1 자기소개가 이미 있죠. 오늘 미션은 ‘자기소개를 v2로 대대적 개편’. 그러나 v1도 보존하고 비교하기. v1 안 지우고도 v2를 시도하는 방법 = branch.",
+"5.2 단계, 새 branch 만들기. GitHub Desktop 실행하시고, Current repository에서 username 슬래시 username 선택. Current branch — 보통 main 표시 — 드롭다운 클릭하시면 New branch 버튼 있어요. 이름은 feat 슬래시 about-me-v2. Based on은 main 그대로 두고 Create branch.",
+"branch 이름 규칙도 한 번 짚고 갈게요. 새 기능은 feat 슬래시, 버그 수정은 fix 슬래시, 문서만 변경은 docs 슬래시. 정해진 규칙은 아니에요. 팀 작업할 때 알아보기 쉬워서 관례적으로 사용하는 거. 본인 혼자 작업할 때도 습관 들이면 좋아요.",
+"branch에서 자유롭게 수정. 이게 핵심이에요. 새 branch에 있으니까 부담 없이 막 바꾸세요. 새 섹션 추가. 톤 변경. 이모지 추가. 사진 추가. 원본 v1은 main에 안전하니까 뭘 해도 OK. Claude한테 ‘v2 컨셉으로 더 발랄하게’ 부탁하셔도 좋고요. 다 끝나면 commit. Summary에 ‘자기소개 v2 — 학습 섹션 추가’ 같은 식으로.",
+"이번엔 push 누르실 때 ‘Publish branch’ 라는 표현이 나옵니다. 새 branch니까 첫 push예요. 한 번만 Publish branch 누르면 그 다음부터는 그냥 Push origin으로 바뀝니다. push 끝나면 화면 상단에 ‘Create Pull Request’ 버튼이 등장합니다. 다음 단계로 갈 시간.",
+"5.4 단계, Pull Request 만들기. PR이 뭐냐. ‘내 branch의 변경을 main에 합치자고 공식 제안’이에요. 단순히 합치는 행위가 아니라 ‘제안서’. 무엇이 어떻게 바뀌었는지 다른 사람 — 혹은 미래의 나 — 이 한눈에 볼 수 있도록 정리하는 거예요.",
+"PR 만드는 방법은 두 가지. GitHub Desktop 상단의 ‘Create Pull Request’ 버튼 누르거나, 브라우저에서 GitHub repo 페이지 가면 노란 배너 ‘Compare and pull request’ 가 보여요. 둘 다 OK. Title은 자동으로 commit message가 채워져 있을 거고요, Body에 변경점 / 이유 / TODO 이렇게 세 섹션으로 적으시면 좋아요.",
+"PR 본문 쓰기 막히시면 Claude한테 부탁하세요. ‘저는 GitHub Pull Request 본문 쓰고 있어요. 변경 내용은 다음과 같아요. PR 본문을 마크다운으로 작성해 주세요. 구조는 무엇을, 왜, 어떻게 확인. 너무 길지 않게 5에서 10줄.’ 이렇게 시키면 잘 정리해줍니다.",
+"잘 됐는지 확인. PR 페이지 URL이 github.com 슬래시 user 슬래시 user 슬래시 pull 슬래시 1 같은 형태로 생성됩니다. 상단에 녹색 ‘Open’ 배지. ‘Files changed’ 탭 누르면 빨강 초록 diff가 보여요. 빨강은 제거된 줄, 초록은 추가된 줄.",
+"이제 5.5 단계, 본인 PR을 본인이 머지. PR 페이지 하단으로 스크롤하면 ‘Merge pull request’ 초록 버튼이 있어요. 드롭다운 화살표 누르면 세 가지 옵션이 보입니다. 첫 번째 Create a merge commit — 기본 추천. 모든 commit 보존하고 merge 표시. 두 번째 Squash and merge — 모든 commit을 1개로 합쳐서 main에. 세 번째 Rebase and merge — commit들을 일렬로 main에. 본 시리즈 기본은 첫 번째예요.",
+"Confirm merge 누르면 PR 상단 배지가 녹색 Open에서 보라색 Merged로 바뀝니다. ‘Pull request successfully merged and closed’ 메시지. Delete branch 버튼이 등장하는데 누르세요. branch는 일회용 도구예요. 머지 끝나면 지워도 안전합니다. commit은 main에 합쳐졌으니까 영구 보존이에요.",
+"GitHub Desktop에서도 정리. Current branch를 main으로 바꾸고, 메뉴 Branch에서 Delete 해서 feat 슬래시 about-me-v2 삭제. 그 다음 Pull origin 한 번 해서 최신 main을 받아두면 깔끔합니다.",
+"마지막으로 — 혼자도 PR을 쓰는 진짜 이유. 첫째, 변경 사항이 한눈에 보임. diff가 빨강 초록으로 표시되니까 무엇을 했는지 즉시 보여요. 둘째, PR 본문이 곧 일기. 미래의 내가 1년 후 봤을 때 왜 그렇게 했는지 알 수 있어요. 셋째, 다른 사람에게 보여줄 때 ‘여기 PR 좀 봐주세요’ 한 줄로 끝. 넷째, AI 리뷰의 시작점. 다음 편에서 PR을 Claude한테 리뷰 부탁할 거예요.",
+"그래서 본인 코드나 자료라도 직접 main에 push보다 PR 거쳐서 하는 습관이 좋아요. 다음 편 — 6편 — 에서 오늘 만든 이 PR을 Claude한테 리뷰받게 시킬 겁니다. AI를 답으로 쓰는 게 아니라 거울로 쓰는 법을 배울 거예요. 그럼 6편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-green-300);">05편 · Branch + PR</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 05 · Branching</span>
+      <h1 class="deck-title">Branch와<br><span style="color: var(--rm-gold-400);">Pull Request</span></h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">왜 굳이 가지를 칠까? 혼자 작업해도 PR을 쓰는 이유 — <em style="color: var(--rm-gold-300); font-style: normal;">변경을 한눈에 보고 결정하는 습관.</em></p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">PR 1개 · merged</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">사용 repo</div><div style="font-size: 36px; color: #fff; font-weight: 600;">3편 자기소개</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-green-200); letter-spacing: -0.04em;">05</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. branch metaphor -->
+<section class="slide-tint" data-label="01 branch 비유">
+  <div class="slide-chrome-top">
+    <span class="ch">5.1 · branch란 · 3분</span>
+    <span class="brand">02 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Step 5.1 · 비유로 이해하기</span>
+      <h2 class="h2" style="margin-top: 20px;">main = 완성된 책의 줄거리.<br>branch = <em style="color: var(--rm-gold-700); font-style: normal;">잘 될지 모를 새 시도</em>를 위한 가지.</h2>
+    </div>
+    <div class="branch-diag">
+      <div class="branch-line main">
+        <div class="label">main<span class="badge">기본</span></div>
+        <div><div class="commit"></div><div class="commit-label">A</div></div>
+        <div><div class="commit"></div><div class="commit-label">B</div></div>
+        <div><div class="commit"></div><div class="commit-label">C</div></div>
+        <div></div><div></div><div></div><div></div>
+        <div><div class="commit"></div><div class="commit-label">E · merge</div></div>
+      </div>
+      <div style="height: 64px; position: relative;">
+        <div style="position: absolute; top: 28px; left: 200px; right: 130px; height: 3px; background: linear-gradient(90deg, transparent 5%, var(--rm-gold-400) 5%, var(--rm-gold-400) 95%, transparent 95%); opacity: 0.5;"></div>
+        <div style="position: absolute; top: 4px; left: 180px; font-size: 16px; color: var(--rm-text-muted);">↳ 가지 치기</div>
+        <div style="position: absolute; top: 4px; right: 110px; font-size: 16px; color: var(--rm-text-muted);">↘ 합치기</div>
+      </div>
+      <div class="branch-line feat">
+        <div class="label">feat/v2<span class="badge" style="background: var(--rm-gold-50); border-color: var(--rm-gold-200); color: var(--rm-gold-700);">가지</span></div>
+        <div></div><div></div><div></div>
+        <div><div class="commit"></div><div class="commit-label">D</div></div>
+        <div><div class="commit"></div><div class="commit-label">D'</div></div>
+        <div><div class="commit"></div><div class="commit-label">D''</div></div>
+        <div></div><div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Today's scenario -->
+<section class="slide-section" data-label="02 오늘의 시나리오">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘의 시나리오 · 1분</span>
+    <span class="brand">03 / 16</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>3편 repo 재활용</span>
+    <h1 class="deck-title" style="margin-top: 32px; font-size: 80px;">자기소개를 v2로<br>대대적 개편 — <em style="color: var(--rm-gold-400); font-style: normal;">단,</em><br>v1도 보존.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1400px; font-size: 32px;">v1 안 지우고도 v2를 시도하는 방법 = <strong style="color: var(--rm-gold-300);">branch</strong>. 오늘 처음으로 main 외에 다른 곳에서 작업합니다.</p>
+  </div>
+</section>
+
+<!-- ═══════ 5.2 새 branch 만들기 ═══════ -->
+<section class="slide-tint" data-label="03 5.2 · 새 branch">
+  <div class="slide-chrome-top">
+    <span class="ch">5.2 · 새 branch · 3분</span>
+    <span class="brand">04 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 5.2 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">GitHub Desktop만 사용 — 5단계.</h2>
+    </div>
+    <div class="col-asymm-l" style="align-items: center;">
+      <ol class="ord">
+        <li>GitHub Desktop 실행</li>
+        <li>Current repository → <span class="tag">&lt;username&gt;/&lt;username&gt;</span></li>
+        <li>Current branch (main) 드롭다운 → <strong>New branch</strong></li>
+        <li>Name: <span class="tag">feat/about-me-v2</span></li>
+        <li><strong>Create branch</strong></li>
+      </ol>
+      <div>
+        <div style="font-size: 22px; color: var(--rm-text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px; font-weight: 600;">단축키 — GitHub Desktop</div>
+        <div style="background: #fff; border: 1px solid var(--border-default); border-radius: 14px; padding: 28px 32px; display: flex; gap: 16px; align-items: center; font-size: 26px;">
+          <span class="kbd">⌘/Ctrl</span> + <span class="kbd">⇧</span> + <span class="kbd">N</span>
+          <span style="color: var(--rm-text-muted); margin-left: 12px;">— New branch</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. branch naming convention -->
+<section class="slide-white" data-label="04 branch 이름 규칙">
+  <div class="slide-chrome-top">
+    <span class="ch">branch 이름 컨벤션</span>
+    <span class="brand">05 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Convention · 30초</span>
+      <h2 class="h2" style="margin-top: 20px;">정해진 규칙은 X. <em style="color: var(--rm-gold-700); font-style: normal;">팀 작업할 때 알아보기 쉬워서</em> 관례적으로 사용.</h2>
+    </div>
+    <div class="conv-grid" style="align-self: start;">
+      <div class="conv-card">
+        <div class="prefix">feat/</div>
+        <div class="meaning">새 기능</div>
+        <div class="ex">feat/dark-mode</div>
+      </div>
+      <div class="conv-card">
+        <div class="prefix">fix/</div>
+        <div class="meaning">버그 수정</div>
+        <div class="ex">fix/typo</div>
+      </div>
+      <div class="conv-card">
+        <div class="prefix">docs/</div>
+        <div class="meaning">문서만 변경</div>
+        <div class="ex">docs/readme-translation</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 5.3 branch에서 작업 ═══════ -->
+<section class="slide-section" data-label="05 5.3 · branch 작업">
+  <div class="slide-chrome-top">
+    <span class="ch">5.3 · branch에서 수정 · 3분</span>
+    <span class="brand">06 / 16</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 5.3 · 부담 없이</span>
+    <h1 class="deck-title" style="margin-top: 32px;">v2로 자유롭게 개편.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">원본 v1은 main에 안전 — <em style="color: var(--rm-gold-400); font-style: normal;">뭘 해도 OK.</em></p>
+    <div class="col-2-tight" style="margin-top: 56px; max-width: 1500px;">
+      <ul class="bul" style="color: rgba(255,255,255,0.85); font-size: 28px;">
+        <li>새 섹션 추가 (음악·책)</li>
+        <li>톤 변경 (친근 / 전문가)</li>
+      </ul>
+      <ul class="bul" style="color: rgba(255,255,255,0.85); font-size: 28px;">
+        <li>새 이모지 추가</li>
+        <li>사진 URL 추가</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 5.3 Claude 부탁 -->
+<section class="slide-tint" data-label="06 5.3 · Claude 부탁">
+  <div class="slide-chrome-top">
+    <span class="ch">5.3 Claude에게 부탁할 말</span>
+    <span class="brand">07 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · Claude에게 부탁할 말</span>
+      <h2 class="h2" style="margin-top: 20px;">v2 컨셉 막힐 때 — v1을 같이 보내세요.</h2>
+    </div>
+    <div class="prompt" style="font-size: 26px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+저는 GitHub 자기소개 README v2를 만들고 있어요.
+현재 v1은 다음과 같아요:
+
+<span style="color: var(--rm-text-muted);">[v1 README 내용 붙여넣기]</span>
+
+이걸 다음 방향으로 v2를 만들어 주세요:
+- 좀 더 <strong style="color: var(--rm-gold-700);">학습 중인 인간</strong>으로 보이게 (“지금 도전하는 것” 섹션 추가)
+- 친근하지만 <strong style="color: var(--rm-gold-700);">전문성도 살리고</strong>
+- “최근 배운 것 한 가지” 같은 동적 섹션
+
+새 버전을 <strong style="color: var(--rm-gold-700);">통째로 마크다운으로</strong> 주세요.</div>
+  </div>
+</section>
+
+<!-- 8. 5.3 commit + Publish branch -->
+<section class="slide-white" data-label="07 5.3 · commit + publish">
+  <div class="slide-chrome-top">
+    <span class="ch">5.3 commit + 새 branch push</span>
+    <span class="brand">08 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">새로운 단어 — Publish branch</span>
+      <h2 class="h2" style="margin-top: 20px;">새 branch의 첫 push는 <em style="color: var(--rm-gold-700); font-style: normal;">“Publish branch”</em>로 보입니다.</h2>
+    </div>
+    <div class="col-asymm-l" style="align-items: center;">
+      <ol class="ord">
+        <li>GitHub Desktop으로 복귀 → 변경 파일 보임</li>
+        <li>Summary: <span class="tag">자기소개 v2 — 학습 섹션 추가</span></li>
+        <li>(선택) Description 한 줄</li>
+        <li><strong>Commit to feat/about-me-v2</strong> <span class="small">— 자동으로 현재 branch에 commit</span></li>
+        <li><strong>Publish branch</strong> 클릭 <span class="small">(첫 push)</span></li>
+      </ol>
+      <div class="callout">
+        <strong style="color: var(--rm-green-800);">완료 신호 —</strong> 화면 상단에 <strong>Create Pull Request</strong> 버튼이 등장.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 5.4 PR 만들기 ═══════ -->
+<section class="slide-section" data-label="08 5.4 · PR 만들기">
+  <div class="slide-chrome-top">
+    <span class="ch">5.4 · Pull Request · 4분 ★</span>
+    <span class="brand">09 / 16</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 5.4 · 오늘의 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">PR = <span style="color: var(--rm-gold-400);">“합치자”</span> 라는<br>공식 제안서.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">단순히 합치는 행위가 아니라 <em style="color: var(--rm-gold-400); font-style: normal;">제안서.</em> 무엇이·어떻게 바뀌었는지 — 다른 사람·미래의 나·AI가 한눈에 보도록.</p>
+  </div>
+</section>
+
+<!-- 10. 5.4 지금 할 일 + PR mock -->
+<section class="slide-tint" data-label="09 5.4 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">5.4 지금 할 일</span>
+    <span class="brand">10 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">상단 ‘Create Pull Request’ 또는 GitHub.com 노란 배너.</h2>
+    </div>
+    <div class="col-asymm-l" style="align-items: start;">
+      <ol class="ord">
+        <li>GitHub Desktop <strong>Create Pull Request</strong> 클릭<br><span class="small">또는 브라우저 → <em>Compare & pull request</em></span></li>
+        <li>Title: <span class="tag">자기소개 v2</span></li>
+        <li>Body: 변경점 / 왜 / TODO (↓)</li>
+        <li>초록 <strong>Create pull request</strong></li>
+      </ol>
+      <div class="prompt" style="font-size: 22px; padding: 22px 24px;">
+<span class="label">▶ PR Body (markdown)</span>
+## 변경점
+
+- 새 섹션 “지금 도전하는 것” 추가
+- 톤을 더 친근하게 변경
+- 이모지 1개 추가
+
+## 왜?
+
+v1은 너무 정적이었음. 동적인 학습 흐름을 보여주고 싶음.
+
+## TODO
+
+- [x] 새 섹션 추가
+- [x] 톤 검토
+- [ ] 친구 1명에게 피드백 받기</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. 5.4 Claude PR body -->
+<section class="slide-white" data-label="10 5.4 · Claude PR body">
+  <div class="slide-chrome-top">
+    <span class="ch">5.4 Claude에게 부탁할 말</span>
+    <span class="brand">11 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · PR 본문 막힐 때</span>
+      <h2 class="h2" style="margin-top: 20px;">변경 요약만 보내면 — Claude가 PR 본문 형식으로.</h2>
+    </div>
+    <div class="prompt" style="font-size: 26px; max-width: 1500px; align-self: start;">
+<span class="label">▶ Prompt for Claude</span>
+저는 GitHub Pull Request의 본문을 쓰고 있어요.
+변경 내용은 다음과 같아요:
+
+<span style="color: var(--rm-text-muted);">[변경 내용 요약]</span>
+
+PR 본문을 마크다운으로 작성해 주세요. 구조:
+- ## 무엇을 (변경점)
+- ## 왜 (이유)
+- ## 어떻게 확인 (테스트 방법)
+
+너무 길지 않게, <strong style="color: var(--rm-gold-700);">5~10줄</strong>.</div>
+  </div>
+</section>
+
+<!-- 12. 5.4 확인 + 안 되면 -->
+<section class="slide-tint" data-label="11 5.4 · 확인 / 안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">5.4 확인 / 안 되면</span>
+    <span class="brand">12 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">녹색 <strong style="color: var(--rm-green-700);">Open</strong> 배지가 보이면 정상.</h2>
+    </div>
+    <div class="col-asymm-r">
+      <div class="pr-mock">
+        <div class="pr-header">
+          <div class="pr-title"><span class="gh-pill" style="font-size: 16px; padding: 4px 12px;">Open</span> 자기소개 v2 <span class="num">#1</span></div>
+          <div class="pr-meta">jisoo-kim-2026 wants to merge 1 commit into <strong>main</strong> from <strong>feat/about-me-v2</strong></div>
+        </div>
+        <div class="pr-tabs">
+          <div class="tab">Conversation</div>
+          <div class="tab">Commits</div>
+          <div class="tab active">Files changed</div>
+        </div>
+        <div class="pr-body">
+          <div class="diff-context"># 안녕하세요, 김지수예요 👋</div>
+          <div class="diff-del">- ## 관심사</div>
+          <div class="diff-add">+ ## 지금 도전하는 것</div>
+          <div class="diff-add">+ - GitHub 시리즈 9편 완주 (현재 5편)</div>
+          <div class="diff-context">## 연락처</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td>“There isn't anything to compare”</td><td>branch에 commit 없음 → 다시 commit + push</td></tr>
+            <tr><td>PR이 안 만들어짐</td><td>branch가 push 안 됨 → Push origin</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 5.5 본인 PR 머지 ═══════ -->
+<section class="slide-section" data-label="12 5.5 · 본인 PR 머지">
+  <div class="slide-chrome-top">
+    <span class="ch">5.5 · 본인 PR 머지 · 2분</span>
+    <span class="brand">13 / 16</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 5.5</span>
+    <h1 class="deck-title" style="margin-top: 32px;">PR을 main에 합치기.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">머지 방식 3가지 — <em style="color: var(--rm-gold-400); font-style: normal;">기본은 Create a merge commit.</em></p>
+    <div class="col-3" style="margin-top: 56px; max-width: 1500px; gap: 20px;">
+      <div style="background: rgba(201,169,77,0.15); border: 2px solid var(--rm-gold-500); border-radius: 14px; padding: 22px;">
+        <div style="font-size: 18px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">권장 default</div>
+        <div style="font-size: 24px; color: #fff; font-weight: 600;">Merge commit</div>
+        <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-top: 6px;">모든 commit 보존</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 22px;">
+        <div style="font-size: 18px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">옵션</div>
+        <div style="font-size: 24px; color: #fff; font-weight: 600;">Squash and merge</div>
+        <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-top: 6px;">commit을 1개로 합쳐서</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 22px;">
+        <div style="font-size: 18px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">옵션</div>
+        <div style="font-size: 24px; color: #fff; font-weight: 600;">Rebase and merge</div>
+        <div style="font-size: 18px; color: rgba(255,255,255,0.7); margin-top: 6px;">일렬로 main에</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. 5.5 지금 할 일 + 확인 -->
+<section class="slide-tint" data-label="13 5.5 · 머지 + 정리">
+  <div class="slide-chrome-top">
+    <span class="ch">5.5 머지 + branch 정리</span>
+    <span class="brand">14 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">머지 후 branch 삭제까지 — branch는 일회용.</h2>
+    </div>
+    <div class="col-asymm-l">
+      <ol class="ord">
+        <li>PR 페이지 하단 → <strong>Merge pull request</strong></li>
+        <li><strong>Create a merge commit</strong> 선택 (기본)</li>
+        <li><strong>Confirm merge</strong> 클릭</li>
+        <li>배지 <span class="gh-pill" style="font-size: 16px;">Open</span> → <span class="gh-pill purple" style="font-size: 16px;">Merged</span></li>
+        <li>GitHub.com → <strong>Delete branch</strong></li>
+        <li>GitHub Desktop → Current branch <span class="tag">main</span> → Branch 메뉴 → Delete</li>
+      </ol>
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 24px;">
+          <li>상단 배지 보라색 <strong>Merged</strong></li>
+          <li><em>“Pull request successfully merged and closed”</em></li>
+          <li><strong>Delete branch</strong> 버튼 등장</li>
+        </ul>
+        <div class="gold-rule" style="margin: 24px 0;"></div>
+        <p class="small" style="font-size: 22px;">branch는 일회용 도구. 머지 끝나면 <strong>지워도 안전.</strong> commit은 main에 합쳐졌으므로 영구 보존.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. 정리 — 혼자도 PR을 쓰는 이유 -->
+<section class="slide-white" data-label="14 정리 · 왜 혼자도 PR">
+  <div class="slide-chrome-top">
+    <span class="ch">정리 · 5.6</span>
+    <span class="brand">15 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">5.6 · 왜 혼자도 PR을 쓰나?</span>
+      <h2 class="h2" style="margin-top: 20px;">4가지 이유 — 미래의 나·다른 사람·AI 모두 좋아함.</h2>
+    </div>
+    <div class="col-2-tight" style="align-self: start;">
+      <div class="card green">
+        <div class="card-title"><span class="ico">1</span>변경 사항이 한눈에</div>
+        <p class="body" style="margin: 0; font-size: 24px;">diff가 빨강/초록으로 표시 — 무엇을 했는지 즉시 보임.</p>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="ico">2</span>PR 본문이 곧 일기</div>
+        <p class="body" style="margin: 0; font-size: 24px;">미래의 내가 1년 후 봤을 때 <em>왜 그렇게 했는지</em> 알 수 있음.</p>
+      </div>
+      <div class="card green">
+        <div class="card-title"><span class="ico">3</span>공유 자산</div>
+        <p class="body" style="margin: 0; font-size: 24px;"><em>“여기 PR 좀 봐주세요”</em> 한 줄로 끝.</p>
+      </div>
+      <div class="card gold">
+        <div class="card-title"><span class="ico">4</span>AI 리뷰의 시작점 ★</div>
+        <p class="body" style="margin: 0; font-size: 24px;"><strong style="color: var(--rm-green-900);">다음 편(6편)</strong>에서 이 PR을 Claude에게 리뷰 받습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16. Checklist + next -->
+<section class="slide-section" data-label="15 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">16 / 16</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">5편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">방금 만든 PR은 <em style="color: var(--rm-gold-400); font-style: normal;">평생 history</em>로 남습니다.</h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list" style="color: rgba(255,255,255,0.9);">
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">새 branch (<code>feat/about-me-v2</code>)</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">branch에서 변경 + commit + push</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">Pull Request 생성</span></li>
+        <li><span class="box" style="border-color: var(--rm-gold-400); color: var(--rm-gold-400);">✓</span><span style="color: #fff;">본인 PR을 본인이 머지</span></li>
+      </ul>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 36px; align-self: end; display: flex; gap: 24px; align-items: center;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-gold-600); color: #fff; font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 24px; color: var(--rm-gold-300); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 4px;">06편 · AI에게 코드 리뷰 받기</div>
+          <div style="font-size: 22px; color: rgba(255,255,255,0.7);">오늘 만든 PR이 다음 편의 출발점.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

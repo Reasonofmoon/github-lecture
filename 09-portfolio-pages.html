@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>9편 · GitHub Pages로 포트폴리오 공개 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-green-600);
+    --chapter-accent-soft: var(--rm-green-100);
+  }
+
+  /* Portfolio site preview */
+  .portfolio-preview {
+    background: linear-gradient(135deg, #f5efe2, #ebe1cc);
+    border-radius: 14px;
+    border: 1px solid var(--border-default);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    font-family: 'Geist', sans-serif;
+  }
+  .portfolio-preview .hero {
+    padding: 36px 40px 28px;
+    background: linear-gradient(135deg, #1a2e44, #0f1f30);
+    color: #fff;
+  }
+  .portfolio-preview .hero h1 {
+    margin: 0 0 8px;
+    font-size: 38px;
+    color: #fff;
+    letter-spacing: -0.02em;
+  }
+  .portfolio-preview .hero .sub {
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 12px;
+  }
+  .portfolio-preview .hero .tag {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(201,169,77,0.2);
+    color: #d4ba6e;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    border: none;
+  }
+  .portfolio-preview .section {
+    padding: 24px 40px;
+  }
+  .portfolio-preview .section h3 {
+    font-size: 16px;
+    color: #6b4d20;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .portfolio-preview .projects {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+  .portfolio-preview .project-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #2c2204;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .portfolio-preview .project-card .title {
+    font-weight: 700;
+    color: #1a2e44;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .portfolio-preview .project-card .desc {
+    font-size: 12px;
+    color: #6b4d20;
+  }
+  .portfolio-preview .contact {
+    padding: 16px 40px 24px;
+    background: rgba(0,0,0,0.04);
+    font-size: 13px;
+    color: #6b4d20;
+  }
+
+  /* GitHub Pages settings UI */
+  .pages-settings {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border-default);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    font-family: 'Geist', sans-serif;
+  }
+  .pages-settings .nav {
+    background: #f6f8fa;
+    padding: 14px 22px;
+    font-size: 18px;
+    color: var(--rm-text-muted);
+    border-bottom: 1px solid var(--border-default);
+  }
+  .pages-settings .nav strong { color: var(--rm-text-primary); }
+  .pages-settings .body {
+    padding: 28px 32px;
+  }
+  .pages-settings .body h4 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    color: var(--rm-text-primary);
+    font-weight: 600;
+  }
+  .pages-settings .form-row {
+    margin-bottom: 18px;
+  }
+  .pages-settings .form-row label {
+    display: block;
+    font-size: 18px;
+    color: var(--rm-text-secondary);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .pages-settings .form-row .select {
+    background: #f6f8fa;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    padding: 12px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    color: var(--rm-text-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pages-settings .save-btn {
+    background: var(--rm-green-700);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 18px;
+    font-weight: 600;
+    display: inline-block;
+  }
+  .pages-settings .live-banner {
+    background: #ddf4dd;
+    border: 1px solid #1f883d;
+    border-radius: 8px;
+    padding: 16px 20px;
+    color: #1a4d23;
+    font-size: 18px;
+    margin-top: 20px;
+  }
+  .pages-settings .live-banner strong { color: #1f883d; }
+  .pages-settings .live-url {
+    font-family: 'JetBrains Mono', monospace;
+    color: #0969da;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  /* Final 9-card grid */
+  .final-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .final-grid .item {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .final-grid .item .n {
+    font-family: 'Geist', sans-serif;
+    color: var(--rm-gold-400);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+  }
+  .final-grid .item .t {
+    font-size: 22px;
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1.3;
+  }
+  .final-grid .item .u {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 6px;
+    word-break: break-all;
+    line-height: 1.4;
+  }
+  .final-grid .item.star {
+    grid-column: span 4;
+    background: linear-gradient(135deg, rgba(201,169,77,0.3), rgba(201,169,77,0.1));
+    border-color: var(--rm-gold-500);
+  }
+  .final-grid .item.star .t { color: var(--rm-gold-200); font-size: 32px; font-weight: 700; }
+  .final-grid .item.star .u { color: var(--rm-gold-300); font-size: 18px; }
+
+  .share-card {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    padding: 22px 26px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .share-card .ico {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    background: var(--rm-green-50);
+    color: var(--rm-green-700);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 24px;
+    font-family: 'Geist', sans-serif;
+    flex-shrink: 0;
+  }
+  .share-card .title {
+    font-size: 22px;
+    color: var(--rm-green-900);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .share-card .desc {
+    font-size: 18px;
+    color: var(--fg-3);
+  }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"시리즈의 마지막 편이에요. 오늘 만들 URL은 평생 본인 명함이 됩니다. 무료, 광고 없음, GitHub이 제공하는 호스팅이에요. 카톡 프로필이든 이력서든 자기소개든 어디든 자랑할 수 있어요. 솔직히 9편 동안 잘 따라와 주신 분들이 가장 큰 자산을 가져가실 시간이에요.",
+"GitHub Pages가 뭐냐. 비유로 — GitHub 안에 무료 호스팅 기능이에요. 평소엔 commit한 코드 저장소가, 설정 한 번에 진짜 웹사이트가 됩니다. 도메인은 자동으로 https 콜론 슬래시 슬래시 본인username 닷 github 닷 io 슬래시 repo이름. 평생 무료. SSL도 자동. 한 가지 한계만 — 정적 사이트만 됩니다. HTML, CSS, JavaScript만. 백엔드나 DB는 안 돼요. 학생이 만들 만한 것들엔 충분합니다.",
+"오늘 만들 흐름은 단순해요. Claude한테 포트폴리오 HTML 요청 — 5분. 새 repo 만들고 HTML 붙여넣기 — 3분. commit push — 1분. Pages 설정 — 3분. 그리고 URL 작동 확인 — 1분. 끝나면 진짜 본인 웹사이트가 인터넷에 떠 있어요.",
+"먼저 Claude한테 포트폴리오 HTML 요청. 9.2 단계, 5분. 프롬프트가 좀 길어요. 콘텐츠 부분에 본인 정보 — 이름, 전공, 학년, 한 줄 소개, 관심 분야 — 적으시고요. 보여줄 프로젝트 3개 — 자기소개 페이지 URL, 학습 일지 URL, 학습 계획 보드 URL — 이거 다 이 시리즈에서 만든 거예요. 연락처. 그리고 스타일 조건 — Tailwind CSS CDN, 반응형, 색감, 폰트, 섹션 구성까지.",
+"Claude가 보통 200줄에서 400줄짜리 HTML 코드를 줘요. 마음에 안 들면 단계적으로 다듬으세요. ‘Hero 섹션 글자 크기 한 단계 키워줘.’ ‘Projects 카드의 그림자 좀 더 진하게.’ ‘색을 흰색 + 진녹색으로.’ ‘좀 더 발랄하게.’ 본인이 원하는 디자인까지 가도록 반복.",
+"받은 HTML 답을 전체 복사. 코드 블록 안의 내용만 — 시작과 끝의 백틱 줄은 제외하고요.",
+"9.3 단계, 새 repo 만들기. github.com에서 + 누르고 New repository. 이름은 portfolio. Public 체크, Add a README 체크. Create. GitHub Desktop으로 clone. clone된 폴더 열어서 index.html 라는 빈 파일을 새로 만드세요. 메모장이나 VS Code로 열고 Claude HTML 전체 붙여넣기. 저장.",
+"먼저 로컬에서 한 번 확인해 보세요. index.html을 더블클릭하면 브라우저에서 열립니다. 디자인이 의도대로 적용되는지, 폰트가 적용되는지, 모바일 크기로 줄여도 잘 보이는지 — Chrome F12 디바이스 모드로 확인 가능해요.",
+"빈 페이지가 나오면 HTML이 안 닫혔다는 거니까 Claude한테 ‘이 HTML 검사해서 오류 알려줘’ 부탁하시고요. 폰트나 스타일이 깨지면 head 안에 Google Fonts CDN 링크와 Tailwind CDN 스크립트가 있는지 확인.",
+"9.4 단계, commit + push. 1분이면 끝. Summary는 ‘포트폴리오 v1’. Description은 ‘Hero About Projects Contact 섹션 추가’ 같은 식. Commit to main, Push origin.",
+"이제 오늘의 진짜 핵심 — 9.5 단계, GitHub Pages 활성화. 3분 잡고 들어갑니다. 브라우저에서 portfolio repo로 가셔서 Settings 탭. 왼쪽 메뉴에서 Pages. Source 섹션에서 ‘Deploy from a branch’ 선택. Branch는 main 드롭다운 누르고 slash root 폴더. Save 누르세요.",
+"페이지 상단에 노란 박스가 떠요. ‘Your site is being built’. 1분에서 2분 기다리시고 새로고침. 초록 박스로 바뀌면서 ‘Your site is live at https 콜론 슬래시 슬래시 본인username 닷 github 닷 io slash portfolio’. URL이 떠요. 그 URL 클릭. 새 탭에서 본인 사이트가 열립니다.",
+"잘 됐는지 확인은 그 URL 접속해서 Hero, About, Projects, Contact 섹션 다 보이는지. 모바일에서도 — Chrome F12 디바이스 뷰 — 잘 보이는지. 404 에러가 나면 빌드 아직 안 끝났다는 뜻이니까 5분 기다리고 다시. Actions 탭에서 빌드 로그도 확인 가능해요.",
+"이제 9.6 단계, URL을 진짜 자기 명함으로. 최소 한 곳에 URL 넣으세요. 카톡 프로필 상태 메시지, 인스타 바이오, 이력서의 포트폴리오 줄, 친구한테 자랑 카톡. 자랑하는 게 부끄러운 게 아니에요. 나의 학습 기록을 누군가 봐주는 것 — 그게 다음 학습의 동기가 됩니다.",
+"공유 문구 막히시면 Claude한테 부탁하세요. ‘저는 GitHub Pages로 학생 포트폴리오 사이트를 만들었어요. URL은 이거예요. 이걸 다음 세 곳에 짧게 한 줄로 넣을 문구를 추천해 주세요. 카톡 상태 메시지 15자 이내, 인스타 바이오 한 줄, 친구한테 자랑 카톡 두세 줄 친근하게.’",
+"축하합니다. 시리즈가 끝났어요. 9편 전에는 나만 보는 repo였지만, 이제 URL 한 줄로 보여주는 학생이 됐어요. 졸업 후에도 이 9개 repo는 사라지지 않아요. GitHub은 평생 무료, 평생 보관입니다.",
+"다음 학기에는 코딩 실력을 더하면, 이 9개 위에 진짜 작품을 얹을 수 있을 거예요. HTML CSS Python React 무엇이든 — Git은 이미 친구가 됐으니까요. 마지막으로 한 가지 — 오늘 만든 포트폴리오 URL을 적어도 한 친구한테 카톡 보내 주세요. 자랑은 부끄러운 게 아니에요. 나의 학습 기록을 누군가 봐주는 것 — 그게 다음 학습의 동기가 됩니다. 그동안 따라와 주셔서 정말 고맙습니다. 그럼 — 좋은 학습 되세요!"
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER — FINALE -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">09편 · 시리즈의 마지막 ★</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 09 · GitHub Pages</span>
+      <h1 class="deck-title">GitHub Pages로<br><span style="color: var(--rm-gold-400);">포트폴리오</span><br>공개</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">8편 동안 만든 모든 commit이 — <em style="color: var(--rm-gold-300); font-style: normal;">오늘 공개 URL 한 줄</em>이 됩니다.</p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">공개 사이트 URL ★</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">비용</div><div style="font-size: 36px; color: #fff; font-weight: 600;">무료 · 평생</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-green-300); letter-spacing: -0.04em;">09</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. The promise -->
+<section class="slide-section" data-label="01 오늘의 약속">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘의 약속</span>
+    <span class="brand">02 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 64px;">
+    <span class="eyebrow light">시리즈 클라이맥스</span>
+    <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--rm-gold-500); border-radius: 18px; padding: 56px 64px; font-family: 'JetBrains Mono', monospace; font-size: 64px; color: var(--rm-gold-300); letter-spacing: -0.01em; max-width: 1500px;">
+      https://<span style="color: #fff;">&lt;당신이름&gt;</span>.github.io/portfolio
+    </div>
+    <p class="lead" style="font-size: 36px; color: rgba(255,255,255,0.85); max-width: 1500px;">이력서·카톡 프로필·인스타 바이오·면접 “여기 들어가 보세요” — <em style="color: var(--rm-gold-300); font-style: normal;">한 줄짜리 졸업장.</em></p>
+  </div>
+</section>
+
+<!-- 3. Pages란 -->
+<section class="slide-tint" data-label="02 9.1 · Pages란">
+  <div class="slide-chrome-top">
+    <span class="ch">9.1 · Pages란 · 2분</span>
+    <span class="brand">03 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Step 9.1 · 비유</span>
+      <h2 class="h2" style="margin-top: 20px;">GitHub Pages = GitHub 안에 <em style="color: var(--rm-gold-700); font-style: normal;">무료 호스팅.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-self: start;">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>되는 것</div>
+        <ul class="bul" style="font-size: 24px;">
+          <li>정적 사이트 (HTML / CSS / JS)</li>
+          <li>SSL (https) 자동</li>
+          <li>도메인 자동: <span class="tag">&lt;user&gt;.github.io/&lt;repo&gt;</span></li>
+          <li>학생 트래픽엔 절대 안 닿는 한도 (100GB/월)</li>
+          <li>commit + push 시 자동 재배포</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>한계 (지금 알아두기)</div>
+        <ul class="bul" style="font-size: 24px;">
+          <li>정적 사이트만 — <strong>백엔드 · DB 없음</strong></li>
+          <li>Public repo만 무료 — Private은 학생 인증 후 무료</li>
+          <li>첫 활성화는 1~2분 걸림 (404 떠도 대기)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 9.2 Claude HTML 요청 ═══════ -->
+<section class="slide-section" data-label="03 9.2 · Claude HTML">
+  <div class="slide-chrome-top">
+    <span class="ch">9.2 · Claude HTML 요청 · 5분</span>
+    <span class="brand">04 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 9.2 · 콘텐츠 + 스타일 조건</span>
+    <h1 class="deck-title" style="margin-top: 32px;">한 페이지 HTML, <span style="color: var(--rm-gold-400);">Tailwind CDN</span>으로.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">파일 1개 안에 HTML + 인라인 CSS + 필요시 JS — 추가 파일 없이 작동.</p>
+  </div>
+</section>
+
+<!-- 5. 9.2 프롬프트 -->
+<section class="slide-tint" data-label="04 9.2 · 프롬프트">
+  <div class="slide-chrome-top">
+    <span class="ch">9.2 Claude에게 부탁할 말</span>
+    <span class="brand">05 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 / 4 · Claude에게 부탁할 말</span>
+      <h2 class="h2" style="margin-top: 20px;">콘텐츠 + 프로젝트 3개 URL + 스타일 조건.</h2>
+    </div>
+    <div class="prompt" style="font-size: 22px; max-width: 1700px; align-self: start;">
+<span class="label">▶ Prompt for Claude (요약)</span>
+제 학생 포트폴리오 사이트를 <strong style="color: var(--rm-gold-700);">한 페이지짜리 HTML</strong>로 만들어 주세요.
+
+<strong style="color: var(--rm-gold-700);">## 콘텐츠</strong>
+- 이름: 김지수 · 전공: 영어 교육 · 학년: 3학년
+- 한 줄: “AI 도구로 영어 학습 콘텐츠를 만드는 학생”
+- 관심: AI 도구 활용, 학습 자료 제작, 영어 교수법
+
+<strong style="color: var(--rm-gold-700);">## 보여줄 프로젝트 3개 (이 시리즈 산출물!)</strong>
+1. 자기소개 페이지 — <span style="color: var(--rm-green-700);">github.com/jisoo-kim/jisoo-kim</span>
+2. 학습 일지 — <span style="color: var(--rm-green-700);">github.com/jisoo-kim/learning-log</span>
+3. 학습 계획 보드 — <span style="color: var(--rm-green-700);">github.com/users/jisoo-kim/projects/1</span>
+
+<strong style="color: var(--rm-gold-700);">## 스타일 조건</strong>
+- Tailwind CSS CDN 사용 — 모든 게 <strong>한 파일</strong>에
+- 모바일 / PC 모두 잘 보이게 (반응형)
+- 색감: 베이지 + 남색 (한국 학생 느낌) · 폰트: Noto Sans KR
+- 섹션: Hero → About → Projects (카드 3) → Contact
+- 파일명: <strong style="color: var(--rm-gold-700);">index.html</strong></div>
+  </div>
+</section>
+
+<!-- 6. portfolio preview + 다시 부탁 -->
+<section class="slide-white" data-label="05 9.2 · 결과 미리보기">
+  <div class="slide-chrome-top">
+    <span class="ch">Claude 답 — 미리보기 + 다듬기</span>
+    <span class="brand">06 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">예상 결과물</span>
+      <h2 class="h2" style="margin-top: 20px;">베이지 + 남색 — 한국 학생 톤.</h2>
+    </div>
+    <div class="col-asymm-l">
+      <div class="portfolio-preview">
+        <div class="hero">
+          <span class="tag">English Education · 3rd Year</span>
+          <h1 style="margin-top: 12px;">김지수</h1>
+          <p class="sub">AI 도구로 영어 학습 콘텐츠를 만드는 학생</p>
+        </div>
+        <div class="section">
+          <h3>Projects</h3>
+          <div class="projects">
+            <div class="project-card">
+              <div class="title">자기소개</div>
+              <div class="desc">GitHub Profile</div>
+            </div>
+            <div class="project-card">
+              <div class="title">학습 일지</div>
+              <div class="desc">learning-log</div>
+            </div>
+            <div class="project-card">
+              <div class="title">학습 계획</div>
+              <div class="desc">Project Board</div>
+            </div>
+          </div>
+        </div>
+        <div class="contact">jisoo@example.com · @jisoo_study</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">↻</span>마음에 안 들면 — 단계적으로</div>
+        <div class="prompt" style="font-size: 20px; padding: 16px 20px; box-shadow: none; border: 1px solid var(--border-default); margin-bottom: 10px;">Hero 글자 크기를 <strong style="color: var(--rm-gold-700);">한 단계 키워</strong> 주세요.</div>
+        <div class="prompt" style="font-size: 20px; padding: 16px 20px; box-shadow: none; border: 1px solid var(--border-default); margin-bottom: 10px;">색을 <strong style="color: var(--rm-gold-700);">흰색 + 진녹색</strong>으로 바꿔 주세요.</div>
+        <div class="prompt" style="font-size: 20px; padding: 16px 20px; box-shadow: none; border: 1px solid var(--border-default);">좀 더 <strong style="color: var(--rm-gold-700);">발랄하게</strong> · 그라데이션 1곳, hover 살짝.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 9.3 새 repo + 붙여넣기 ═══════ -->
+<section class="slide-tint" data-label="06 9.3 · repo + paste">
+  <div class="slide-chrome-top">
+    <span class="ch">9.3 · 새 repo · 3분</span>
+    <span class="brand">07 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 9.3 · 2편 패턴 + HTML 붙여넣기</span>
+      <h2 class="h2" style="margin-top: 20px;">repo 이름 = <span class="tag" style="font-family: 'JetBrains Mono';">portfolio</span></h2>
+    </div>
+    <div class="col-asymm-l">
+      <ol class="ord">
+        <li>github.com → <strong>New repository</strong></li>
+        <li>Name: <span class="tag">portfolio</span> + Public ✓ + README ✓</li>
+        <li>GitHub Desktop으로 <strong>Clone</strong></li>
+        <li>clone 폴더에 빈 <span class="tag">index.html</span> 새로 만들기</li>
+        <li>메모장/VS Code로 열어 Claude HTML 통째로 붙여넣기</li>
+        <li>저장 (<span class="kbd">⌘/Ctrl + S</span>)</li>
+      </ol>
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>로컬에서 먼저 확인</div>
+        <p class="body" style="margin: 0; font-size: 24px;"><span class="tag">index.html</span> <strong>더블클릭</strong> → 브라우저에서 열림.</p>
+        <ul class="bul" style="margin-top: 16px; font-size: 22px; gap: 12px;">
+          <li>폰트 적용</li>
+          <li>색깔 의도대로</li>
+          <li>Chrome <span class="kbd">F12</span> → 모바일 뷰도 OK</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 9.3 안 되면 -->
+<section class="slide-white" data-label="07 9.3 · 안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">9.3 안 되면 — 로컬 확인 함정</span>
+    <span class="brand">08 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 4 / 4 · 안 되면</span>
+      <h2 class="h2" style="margin-top: 20px;">CDN 누락이 가장 흔한 원인.</h2>
+    </div>
+    <table class="tbl" style="align-self: start; max-width: 1500px;">
+      <thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong style="color: #cf222e;">빈 페이지</strong></td>
+          <td>HTML 닫히지 않음</td>
+          <td>Claude에게 “이 HTML 검사해서 오류 알려줘”</td>
+        </tr>
+        <tr>
+          <td><strong style="color: #cf222e;">폰트 안 보임</strong></td>
+          <td>Google Fonts CDN 누락</td>
+          <td><code>&lt;head&gt;</code> 안에 <code>&lt;link href="...fonts.googleapis.com..."&gt;</code> 확인</td>
+        </tr>
+        <tr>
+          <td><strong style="color: #cf222e;">스타일 깨짐</strong></td>
+          <td>Tailwind CDN 누락</td>
+          <td><code>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</code> 확인</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════ 9.4 commit + push ═══════ -->
+<section class="slide-tint" data-label="08 9.4 · push">
+  <div class="slide-chrome-top">
+    <span class="ch">9.4 · commit + push · 1분</span>
+    <span class="brand">09 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 9.4 · 2편 패턴 — 매번 같음</span>
+    <h2 class="h2" style="margin-top: 24px; font-size: 56px;">Summary: <span class="tag" style="font-size: 36px; padding: 8px 16px;">포트폴리오 v1</span></h2>
+    <div class="cycle" style="margin-top: 56px;">
+      <div class="step">
+        <div class="badge">1</div>
+        <div class="name">commit</div>
+        <div class="desc">파란 <strong>Commit to main</strong></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="badge">2</div>
+        <div class="name">push</div>
+        <div class="desc">상단 <strong>Push origin</strong></div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="step">
+        <div class="badge">3</div>
+        <div class="name">완료</div>
+        <div class="desc">GitHub 클라우드에 올라감</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 9.5 GitHub Pages 활성화 ★ ═══════ -->
+<section class="slide-section" data-label="09 9.5 · Pages 활성화">
+  <div class="slide-chrome-top">
+    <span class="ch">9.5 · Pages 활성화 · 3분 ★</span>
+    <span class="brand">10 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 9.5 · 오늘의 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">Settings → Pages → Save.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 32px; max-width: 1500px; font-size: 32px;">1~2분 대기 → URL 등장 → 공개 사이트 완성.</p>
+  </div>
+</section>
+
+<!-- 11. 9.5 지금 할 일 + Pages UI mock -->
+<section class="slide-tint" data-label="10 9.5 · 지금 할 일">
+  <div class="slide-chrome-top">
+    <span class="ch">9.5 지금 할 일</span>
+    <span class="brand">11 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">portfolio repo → Settings → Pages.</h2>
+    </div>
+    <div class="col-asymm-l">
+      <ol class="ord">
+        <li><span class="tag">github.com/&lt;user&gt;/portfolio</span> 접속</li>
+        <li>상단 <strong>Settings</strong> 탭</li>
+        <li>왼쪽 메뉴 → <strong>Pages</strong></li>
+        <li>Source: <strong>Deploy from a branch</strong></li>
+        <li>Branch: <code>main</code> · Folder: <code>/ (root)</code></li>
+        <li><strong>Save</strong> → 노란 박스 “being built”</li>
+        <li>1~2분 대기 → 새로고침 → URL 등장 ★</li>
+      </ol>
+      <div class="pages-settings">
+        <div class="nav">Settings <strong>›</strong> Pages</div>
+        <div class="body">
+          <h4>Build and deployment</h4>
+          <div class="form-row">
+            <label>Source</label>
+            <div class="select">Deploy from a branch ▾</div>
+          </div>
+          <div class="form-row">
+            <label>Branch</label>
+            <div style="display:flex; gap: 8px;">
+              <div class="select">main ▾</div>
+              <div class="select">/ (root) ▾</div>
+              <div class="save-btn">Save</div>
+            </div>
+          </div>
+          <div class="live-banner">
+            <strong>✓ Your site is live at</strong>
+            <div class="live-url" style="margin-top: 6px;">https://jisoo-kim-2026.github.io/portfolio</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 9.5 확인 + 안 되면 -->
+<section class="slide-white" data-label="11 9.5 · 확인 / 안 되면">
+  <div class="slide-chrome-top">
+    <span class="ch">9.5 확인 / 안 되면</span>
+    <span class="brand">12 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 + 4 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">URL 접속 → 진짜 본인 사이트가 떠 있음.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="card green">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <ul class="bul" style="font-size: 24px;">
+          <li><span class="tag">&lt;user&gt;.github.io/portfolio</span> 접속</li>
+          <li>Hero + 이름 표시</li>
+          <li>About / Projects / Contact 섹션</li>
+          <li>모바일에서도 (Chrome F12)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="ico">!</span>안 되면</div>
+        <table class="tbl" style="font-size: 22px;">
+          <tbody>
+            <tr><td>404 — “There isn't a GitHub Pages site here”</td><td>빌드 아직 안 됨 → 5분 대기 / Actions 탭 확인</td></tr>
+            <tr><td>스타일 깨짐</td><td>CDN 캐시 → <span class="kbd">⌘/Ctrl + ⇧ + R</span> 강제 새로고침</td></tr>
+            <tr><td>index.html 못 찾음</td><td>Pages 설정 → Folder를 <code>/docs</code>로 변경</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 9.6 URL 공유 ═══════ -->
+<section class="slide-tint" data-label="12 9.6 · URL 공유">
+  <div class="slide-chrome-top">
+    <span class="ch">9.6 · URL을 진짜 명함으로 · 1분</span>
+    <span class="brand">13 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 9.6 · 자랑하기</span>
+      <h2 class="h2" style="margin-top: 20px;">최소 한 곳 — <em style="color: var(--rm-gold-700); font-style: normal;">자랑은 부끄러운 게 아닙니다.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <div style="display: grid; gap: 16px;">
+        <div class="share-card">
+          <div class="ico">💬</div>
+          <div><div class="title">카톡 프로필 — 상태 메시지</div><div class="desc">프로필 → 편집 → 상태메시지에 URL</div></div>
+        </div>
+        <div class="share-card">
+          <div class="ico">📷</div>
+          <div><div class="title">인스타 바이오</div><div class="desc">프로필 편집 → 웹사이트 칸 → URL</div></div>
+        </div>
+        <div class="share-card">
+          <div class="ico">📄</div>
+          <div><div class="title">이력서</div><div class="desc">“포트폴리오 / GitHub” 줄에 URL</div></div>
+        </div>
+        <div class="share-card">
+          <div class="ico">👥</div>
+          <div><div class="title">친구한테 자랑</div><div class="desc">“내 포트폴리오 봐줘 → 링크”</div></div>
+        </div>
+      </div>
+      <div class="prompt" style="font-size: 22px;">
+<span class="label">▶ Prompt for Claude — 공유 문구</span>
+저는 GitHub Pages로 학생 포트폴리오 사이트를 만들었어요.
+URL은 <span style="color: var(--rm-green-700);">https://jisoo-kim.github.io/portfolio</span> 예요.
+
+이걸 다음 3곳에 짧게 넣을 문구를 추천해 주세요:
+1. 카톡 상태 메시지 (<strong style="color: var(--rm-gold-700);">15자 이내</strong>)
+2. 인스타 바이오 (1줄)
+3. 카톡으로 친구에게 자랑할 때 (2~3줄, 친근하게)</div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. 시리즈 종료 보유 자산 -->
+<section class="slide-section" data-label="13 시리즈 자산">
+  <div class="slide-chrome-top">
+    <span class="ch">시리즈 종료 시 보유 자산</span>
+    <span class="brand">14 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow light">9편 완주 — 손에 남는 9가지</span>
+      <h2 class="h2" style="margin-top: 20px; color: #fff;">URL이 곧 자산입니다.</h2>
+    </div>
+    <div class="final-grid" style="align-self: start;">
+      <div class="item">
+        <span class="n">01</span>
+        <span class="t">GitHub 프로필 (잔디)</span>
+        <span class="u">github.com/&lt;user&gt;</span>
+      </div>
+      <div class="item">
+        <span class="n">02</span>
+        <span class="t">자기소개 페이지</span>
+        <span class="u">github.com/&lt;user&gt; ← 자동</span>
+      </div>
+      <div class="item">
+        <span class="n">03</span>
+        <span class="t">첫 저장소</span>
+        <span class="u">/my-first-repo</span>
+      </div>
+      <div class="item">
+        <span class="n">04</span>
+        <span class="t">학습 일지 + AI 대화</span>
+        <span class="u">/learning-log</span>
+      </div>
+      <div class="item">
+        <span class="n">05</span>
+        <span class="t">본인 PR 머지 경험</span>
+        <span class="u">/&lt;user&gt;/pulls?state=closed</span>
+      </div>
+      <div class="item">
+        <span class="n">06</span>
+        <span class="t">AI 리뷰 받은 PR</span>
+        <span class="u">같은 PR · 코멘트</span>
+      </div>
+      <div class="item">
+        <span class="n">07</span>
+        <span class="t">학습 PM 보드</span>
+        <span class="u">/users/&lt;user&gt;/projects/1</span>
+      </div>
+      <div class="item">
+        <span class="n">08</span>
+        <span class="t">충돌 해결 경험</span>
+        <span class="u">learning-log PR history</span>
+      </div>
+      <div class="item star">
+        <span class="n">09 ★</span>
+        <span class="t">공개 포트폴리오 사이트 URL</span>
+        <span class="u">&lt;user&gt;.github.io/portfolio</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. 시리즈 마무리 -->
+<section class="slide-cover" data-label="14 시리즈 마무리">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-gold-400);">시리즈 완주</span>
+    <span class="brand">15 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 48px; max-width: 1700px;">
+    <span class="eyebrow" style="color: var(--rm-gold-400);">시리즈를 마치며</span>
+    <h1 class="deck-title" style="font-size: 84px;">졸업 후에도<br>이 9개 repo는<br><em style="color: var(--rm-gold-400); font-style: normal;">사라지지 않습니다.</em></h1>
+    <p class="lead" style="color: rgba(255,255,255,0.85); font-size: 32px; max-width: 1500px;">GitHub은 평생 무료, 평생 보관. 다음 학기에 코딩 실력을 더하면 이 위에 진짜 작품을 얹을 수 있어요. <strong style="color: var(--rm-gold-300);">Git은 이미 친구가 됐으니까요.</strong></p>
+    <div class="gold-rule" style="max-width: 600px;"></div>
+    <p style="color: rgba(255,255,255,0.75); font-size: 28px; max-width: 1500px; line-height: 1.5;">마지막 부탁 — 오늘 만든 포트폴리오 URL을 <em style="color: var(--rm-gold-300); font-style: normal;">적어도 한 친구에게 카톡 보내 주세요.</em> 자랑은 부끄러운 게 아니에요. 누군가 봐주는 것 — 그게 다음 학습의 동기가 됩니다.</p>
+    <p style="color: var(--rm-gold-400); font-size: 32px; font-weight: 600; margin-top: 16px; font-family: 'Geist', sans-serif;">그동안 따라와 주셔서 — 정말 고맙습니다. 🌱</p>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>7편 · Issue로 학습 계획 관리하기 — 학생용 Git/GitHub 시작하기</title>
+<meta name="viewport" content="width=1920, initial-scale=1">
+<link rel="stylesheet" href="shared/deck.css">
+<style>
+  :root {
+    --chapter-accent: var(--rm-green-700);
+    --chapter-accent-soft: var(--rm-green-100);
+  }
+
+  /* Issue card */
+  .issue-list {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .issue-list .header {
+    background: #f6f8fa;
+    padding: 14px 22px;
+    font-size: 16px;
+    color: var(--rm-text-muted);
+    border-bottom: 1px solid var(--border-default);
+    display: flex;
+    gap: 18px;
+    font-family: 'Geist', sans-serif;
+  }
+  .issue-list .header span.on { color: #1f883d; font-weight: 600; }
+  .issue-item {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border-default);
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .issue-item:last-child { border-bottom: none; }
+  .issue-item .ico {
+    color: #1f883d;
+    font-size: 22px;
+    font-family: 'Geist', sans-serif;
+    margin-top: 4px;
+  }
+  .issue-item.closed .ico { color: #8250df; }
+  .issue-item .body .title {
+    font-size: 22px;
+    color: var(--rm-text-primary);
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-family: 'Pretendard', sans-serif;
+  }
+  .issue-item .body .meta {
+    font-size: 16px;
+    color: var(--rm-text-muted);
+  }
+  .issue-item .body .labels {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .issue-item .body .labels .label {
+    font-size: 14px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
+    font-family: 'Geist', sans-serif;
+  }
+  .label.pr-high { background: #d73a4a; }
+  .label.area-study { background: #0075ca; }
+  .label.status-in { background: #fbca04; color: #2c2204; }
+  .issue-item .num {
+    font-size: 18px;
+    color: var(--rm-text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Label sample */
+  .label-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .label-card {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    padding: 22px 24px;
+  }
+  .label-card .preview {
+    display: inline-block;
+    font-size: 18px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
+    font-family: 'Geist', sans-serif;
+    margin-bottom: 14px;
+  }
+  .label-card .hex {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    color: var(--rm-text-muted);
+    margin-bottom: 6px;
+  }
+  .label-card .desc {
+    font-size: 20px;
+    color: var(--rm-text-secondary);
+    margin: 0;
+  }
+
+  /* Kanban Board */
+  .kanban {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+  }
+  .kanban-col {
+    background: var(--rm-ivory-warm);
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    padding: 18px;
+    min-height: 380px;
+  }
+  .kanban-col h4 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    color: var(--rm-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Geist', sans-serif;
+    font-weight: 700;
+  }
+  .kanban-col h4 .count {
+    font-size: 14px;
+    background: rgba(0,0,0,0.08);
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--rm-text-muted);
+    font-weight: 600;
+  }
+  .kanban-card {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-xs);
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--rm-text-primary);
+    font-family: 'Pretendard', sans-serif;
+  }
+  .kanban-card .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--rm-text-muted);
+    margin-bottom: 4px;
+  }
+  .kanban-card .lbls { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .kanban-card .lbls .label {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
+    font-family: 'Geist', sans-serif;
+  }
+
+  /* Issue body sample */
+  .issue-body {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    padding: 32px 36px;
+    box-shadow: var(--shadow-md);
+  }
+  .issue-body .title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .issue-body .title {
+    font-size: 28px;
+    color: var(--rm-text-primary);
+    font-weight: 600;
+  }
+  .issue-body .title .num {
+    color: var(--rm-text-muted);
+    font-weight: 400;
+  }
+  .issue-body h4 {
+    margin: 18px 0 8px;
+    color: var(--rm-green-900);
+    font-size: 22px;
+  }
+  .issue-body ul.checkbox {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 20px;
+    color: var(--rm-text-secondary);
+  }
+  .issue-body ul.checkbox li {
+    padding-left: 32px;
+    position: relative;
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+  .issue-body ul.checkbox li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 6px;
+    width: 20px; height: 20px;
+    border: 2px solid var(--rm-green-700);
+    border-radius: 4px;
+  }
+  .issue-body ul.checkbox li.done::before {
+    background: var(--rm-green-700);
+  }
+  .issue-body ul.checkbox li.done::after {
+    content: "✓";
+    position: absolute;
+    left: 4px; top: 4px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .issue-body ul.checkbox li.done {
+    color: var(--rm-text-muted);
+    text-decoration: line-through;
+  }
+</style>
+</head>
+<body>
+
+<script type="application/json" id="speaker-notes">
+[
+"오늘은 GitHub의 지금까진 안 썼던 다른 기능들을 보여드릴게요. Issue, Label, Project board. 개발자만 쓰는 거 같지만, 학생이 학기 계획 짜는 데 이만큼 좋은 도구가 없어요. 노션 보드 같은 효과인데 무료고, GitHub 안에서 다 끝나요. 오늘이 끝나면 본인은 GitHub 학습 PM이 됩니다.",
+"Issue가 뭐냐. 비유로 설명드리면 — 책상 위에 붙어있는 포스트잇이에요. 해야 할 일 또는 고민거리 한 장. 다른 점은 — Issue는 URL이 있어서 누구한테나 공유 가능하고, 영구 보존됩니다. 학생이 쓰면 좋은 케이스는 다섯 가지 정도. 학습 계획, 책 1권 읽기, 미래 프로젝트, 시험 준비, 졸업작품 아이디어.",
+"이제 Issue 5개 만들어 볼 거예요. 4편에서 만든 learning-log repo가 적합해요. 또는 새 repo로 study-plan 만드셔도 OK. repo 페이지로 가서 Issues 탭, 그 다음 New issue.",
+"5개를 차례로 만들 텐데 — 첫 번째는 토익 LC 매일 30분 두 달 챌린지. 본문에 목표, 시작일 종료일, 메모. 두 번째는 원서 정리 Atomic Habits. 매주 5챕터씩 4주 완성. 세 번째 포트폴리오 사이트는 9편에서 미리 예약하는 거예요. 네 번째 졸업작품 후보 3개 brainstorm. 다섯 번째 이번 학기 GPA 4.0 도전. 다 한국어로 적으셔도 됩니다.",
+"본문 양식 막히시면 Claude한테 부탁하세요. ‘저는 이번 학기 GPA 4.0 도전 라는 GitHub Issue를 작성하려고 해요. 현재 과목 다섯 개를 듣고 있어요. Issue 본문을 마크다운으로 작성해 주세요. 구조 — 과목별 현재 상태 체크박스, 주간 계획 한두 줄, 위험 신호 — 어떤 신호 보이면 조정할지. 10줄 이내로.’ 이렇게 시키면 깔끔하게 정리해줘요.",
+"잘 됐는지 확인. repo의 Issues 탭에 5개 Issue 표시. 각각 번호가 #1부터 #5까지 자동으로 매겨집니다. 이 번호로 나중에 다른 Issue나 PR에서 참조할 수 있어요.",
+"7.3 단계, Label 만들기. Label은 색깔 분류예요. Issue가 많아지면 주제별 색깔 라벨이 유용해요. 빨강은 시급, 파랑은 학습. repo 페이지의 Issues 탭에서 Labels 버튼 — 오른쪽에 있어요 — 누르고 New label.",
+"추천 라벨 세 개. priority colon high는 빨강. area colon study는 파랑. status colon in-progress는 노랑. Color 옆 사각형 클릭해서 직접 hex 입력하거나 기본 색 선택. 이렇게 정한 후에 각 Issue에 적용. 우측 패널에서 Labels 누르고 해당 라벨 체크.",
+"Issue 1번 토익은 priority high, area study, status in-progress 세 개 다. Issue 2번 책은 area study. Issue 3번 포트폴리오는 area study. Issue 4번 졸업작품은 priority high. Issue 5번 GPA는 priority high, area study, status in-progress.",
+"Issues 탭 상단 검색칸에서 필터링 가능해요. label colon priority high 하면 시급한 것만, label colon area study is colon open 하면 진행 중인 학습 항목만 나옵니다. 이 정도면 노션의 필터 기능 같이 쓸 수 있어요.",
+"이제 7.4 단계, Project board 만들기. 노션 Board 뷰 또는 Trello와 같은 기능이에요. Issue를 컬럼에 끌어다 놓아서 진행 상태 시각화. 본인 프로필 페이지 — github.com 슬래시 본인 username — 가서 상단 메뉴 Projects. New project 초록 버튼. Template은 Board 선택. 이름은 ‘학습 PM 2026’ 같은 식으로 본인 선호로.",
+"기본 컬럼은 To Do, In Progress, Done 세 개. 원하시면 Backlog 같은 컬럼 추가도 가능해요. Issue를 보드에 추가는 + Add item에서 검색. repo colon username 슬래시 learning-log is colon issue 하면 본인 repo의 Issue 5개가 다 나옵니다. 다 선택하고 Add. 그 다음 마우스 드래그로 컬럼에 배치.",
+"토익이랑 GPA는 In Progress, 책이랑 포트폴리오랑 졸업작품은 To Do, Done은 아직 없음. 배치 끝나면 한눈에 본인 학습 계획이 보여요.",
+"마지막으로 7.5 단계, Issue 1개 close 해보기. 시연용으로 가장 빨리 끝낼 수 있는 작은 Issue 하나 만들어서 즉시 close. New issue, 제목 ‘7편 강의 따라하기’, 본문 ‘오늘 강의 끝까지 듣기’, Submit, 페이지 하단 Close issue. 이렇게 닫힌 Issue는 ‘내가 한 일은 사라지지 않는다’의 증명이에요.",
+"Issues 탭에서 Open과 Closed가 분리됩니다. 닫힌 Issue도 URL은 영구, 내용은 영구. 1년 후에 Closed 필터 보면 내가 1년 동안 끝낸 일 전체 목록이 보여요. 면접 자기소개에 근거로 쓸 수 있는 자산이 되는 거예요.",
+"보너스로 Issue끼리 참조하는 법. Issue 본문에서 # 1 # 2 같은 번호를 입력하면 다른 Issue로 자동 링크됩니다. ‘이 Issue는 #3 포트폴리오의 준비 작업이에요’ 이런 식으로 적어두면 두 Issue가 서로 참조됩니다. 학습 계획을 트리 구조로 만들 수 있어요.",
+"축하해요. 방금 GitHub 학습 PM이 됐어요. Issue는 내 계획, Label은 분류, Project board는 진행 현황. 셋이 합쳐지면 노션 보드와 똑같은 효과인데 내 GitHub 잔디까지 채워줘요. 다음 편에서는 가장 무서웠던 충돌(conflict)을 일부러 만들어서 해결하는 자신감을 챙깁니다. 그럼 8편에서 뵙겠습니다."
+]
+</script>
+
+<deck-stage width="1920" height="1080">
+
+<!-- 1. COVER -->
+<section class="slide-cover" data-label="00 표지">
+  <div class="slide-chrome-top">
+    <span class="ch" style="color: var(--rm-green-300);">07편 · Issue PM</span>
+    <span class="brand">Git/GitHub × Students</span>
+  </div>
+  <div class="cover-grid">
+    <div class="cover-meta">
+      <span class="eyebrow" style="color: var(--rm-gold-400);">Episode 07 · Issues & Boards</span>
+      <h1 class="deck-title">Issue로<br><span style="color: var(--rm-gold-400);">학습 계획</span><br>관리하기</h1>
+      <p class="lead" style="color: rgba(255,255,255,0.78); max-width: 720px;">학생도 PM이 됩니다 — <em style="color: var(--rm-gold-300); font-style: normal;">노션 보드 + 무료 + 잔디까지.</em></p>
+      <div style="display:flex; gap: 48px; margin-top: 24px;">
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">분량</div><div style="font-size: 36px; color: #fff; font-weight: 600;">15분</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">산출물</div><div style="font-size: 36px; color: #fff; font-weight: 600;">5 Issue · 3 Label · 보드 1</div></div>
+        <div><div style="font-size: 22px; color: var(--rm-gold-300); letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 8px;">repo</div><div style="font-size: 36px; color: #fff; font-weight: 600;">learning-log</div></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:center;">
+      <div style="font-family: 'Geist', sans-serif; font-size: 320px; line-height: 1; font-weight: 700; color: var(--rm-green-200); letter-spacing: -0.04em;">07</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Issue 비유 -->
+<section class="slide-tint" data-label="01 Issue란">
+  <div class="slide-chrome-top">
+    <span class="ch">7.1 · Issue가 뭐예요 · 2분</span>
+    <span class="brand">02 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Step 7.1 · 비유</span>
+      <h2 class="h2" style="margin-top: 20px;">Issue = <em style="color: var(--rm-gold-700); font-style: normal;">URL 있는 포스트잇.</em></h2>
+      <p class="body" style="font-size: 28px; margin-top: 14px; max-width: 1500px;">해야 할 일 또는 고민 한 장. 다른 점 — Issue는 <strong style="color: var(--rm-green-800);">URL이 있어서 공유 가능</strong>하고 <strong style="color: var(--rm-green-800);">영구 보존</strong>됩니다.</p>
+    </div>
+    <table class="tbl" style="align-self: start; max-width: 1500px;">
+      <thead><tr><th style="width: 30%;">학생이 쓰면 좋은 케이스</th><th>Issue 제목 예시</th></tr></thead>
+      <tbody>
+        <tr><td><strong style="color: var(--rm-green-900);">학습 계획</strong></td><td>토익 LC 매일 30분 (2개월 챌린지)</td></tr>
+        <tr><td><strong style="color: var(--rm-green-900);">책 1권 읽기</strong></td><td>원서 정리 — Atomic Habits</td></tr>
+        <tr><td><strong style="color: var(--rm-green-900);">미래 프로젝트</strong></td><td>포트폴리오 사이트 만들기</td></tr>
+        <tr><td><strong style="color: var(--rm-green-900);">시험 준비</strong></td><td>기말고사 영어 D-30</td></tr>
+        <tr><td><strong style="color: var(--rm-green-900);">졸업작품 아이디어</strong></td><td>졸업작품 후보 3개 brainstorm</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════ 7.2 Issue 5개 ═══════ -->
+<section class="slide-section" data-label="02 7.2 · Issue 5개">
+  <div class="slide-chrome-top">
+    <span class="ch">7.2 · Issue 5개 · 5분</span>
+    <span class="brand">03 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 7.2</span>
+    <h1 class="deck-title" style="margin-top: 32px;">Issue 5개 만들기</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">사용 repo: <span class="tag" style="background: rgba(201,169,77,0.2); color: var(--rm-gold-300); border-color: rgba(201,169,77,0.4); font-family: 'JetBrains Mono';">learning-log</span> · 또는 새 <span class="tag" style="background: rgba(201,169,77,0.2); color: var(--rm-gold-300); border-color: rgba(201,169,77,0.4); font-family: 'JetBrains Mono';">study-plan</span></p>
+  </div>
+</section>
+
+<!-- 4. 7.2 지금 할 일 + Issue list mock -->
+<section class="slide-tint" data-label="03 7.2 · Issue 5개 mock">
+  <div class="slide-chrome-top">
+    <span class="ch">7.2 지금 할 일</span>
+    <span class="brand">04 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">Issues 탭 → New issue → 5번 반복.</h2>
+    </div>
+    <div class="issue-list" style="align-self: start;">
+      <div class="header"><span class="on">● 5 Open</span><span>○ 0 Closed</span></div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">토익 LC 매일 30분 (2개월 챌린지)</div>
+          <div class="meta">opened just now by jisoo-kim-2026</div>
+        </div>
+        <span class="num">#1</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">원서 정리 — Atomic Habits</div>
+          <div class="meta">opened just now</div>
+        </div>
+        <span class="num">#2</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">포트폴리오 사이트 만들기 (9편 미리)</div>
+          <div class="meta">opened just now</div>
+        </div>
+        <span class="num">#3</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">졸업작품 후보 3개 brainstorm</div>
+          <div class="meta">opened just now</div>
+        </div>
+        <span class="num">#4</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">이번 학기 GPA 4.0 도전</div>
+          <div class="meta">opened just now</div>
+        </div>
+        <span class="num">#5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Issue body 양식 -->
+<section class="slide-white" data-label="04 Issue 본문 양식">
+  <div class="slide-chrome-top">
+    <span class="ch">Issue 본문 — 예시</span>
+    <span class="brand">05 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Issue #2 · 책 1권 읽기 — 예시</span>
+      <h2 class="h2" style="margin-top: 20px;">목표 · 진행 체크박스 · 산출물 — 3섹션.</h2>
+    </div>
+    <div class="issue-body" style="max-width: 1400px; align-self: start;">
+      <div class="title-row">
+        <span class="gh-pill" style="font-size: 16px;">Open</span>
+        <span class="title">원서 정리 — Atomic Habits <span class="num">#2</span></span>
+      </div>
+      <h4>## 책 정보</h4>
+      <p style="margin: 0; font-size: 20px; color: var(--rm-text-secondary);">저자: James Clear · 챕터 수: 20개 · 매주 5챕터 → 4주 완성</p>
+      <h4>## 진행</h4>
+      <ul class="checkbox">
+        <li class="done">Ch 1–5 (1주차)</li>
+        <li>Ch 6–10 (2주차)</li>
+        <li>Ch 11–15 (3주차)</li>
+        <li>Ch 16–20 (4주차)</li>
+        <li>전체 요약 글 1개 작성</li>
+      </ul>
+      <h4>## 산출물</h4>
+      <p style="margin: 0; font-size: 20px; color: var(--rm-text-secondary);"><code>summaries/atomic-habits.md</code> 파일로 commit</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 7.2 Claude 부탁 + 확인 -->
+<section class="slide-tint" data-label="05 7.2 · Claude · 확인">
+  <div class="slide-chrome-top">
+    <span class="ch">7.2 Claude / 확인</span>
+    <span class="brand">06 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 2 + 3 / 4</span>
+      <h2 class="h2" style="margin-top: 20px;">Issue 본문 막힐 때 — Claude.</h2>
+    </div>
+    <div class="col-2-tight">
+      <div class="prompt" style="font-size: 24px;">
+<span class="label">▶ Prompt for Claude</span>
+저는 “이번 학기 GPA 4.0 도전” 라는
+GitHub Issue를 작성하려고 해요.
+
+현재 과목 <strong style="color: var(--rm-gold-700);">5개</strong>를 듣고 있어요.
+Issue 본문을 마크다운으로 작성해 주세요.
+
+구조:
+- ## 과목별 현재 상태 (체크박스)
+- ## 주간 계획 (1~2줄)
+- ## 위험 신호 (어떤 신호 보이면 조정할지)
+
+<strong style="color: var(--rm-gold-700);">10줄 이내</strong>로.</div>
+      <div class="card green" style="padding: 32px;">
+        <div class="card-title"><span class="ico">✓</span>잘 됐는지 확인</div>
+        <p class="body" style="margin: 0; font-size: 24px;">repo의 Issues 탭에 <strong>5개 Issue</strong> 표시. 각각 번호 <code>#1</code>~<code>#5</code>.</p>
+        <div class="gold-rule" style="margin: 20px 0;"></div>
+        <p class="small" style="font-size: 20px;">이 번호로 나중에 다른 Issue·PR에서 참조 가능.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 7.3 Label ═══════ -->
+<section class="slide-section" data-label="06 7.3 · Label">
+  <div class="slide-chrome-top">
+    <span class="ch">7.3 · Label · 3분</span>
+    <span class="brand">07 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 7.3</span>
+    <h1 class="deck-title" style="margin-top: 32px;">Label = 색깔 분류</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 36px;">Issue가 많아지면 <em style="color: var(--rm-gold-400); font-style: normal;">주제별 색깔</em>이 유용. Issues 탭 → Labels → New label.</p>
+  </div>
+</section>
+
+<!-- 8. 7.3 추천 라벨 3개 -->
+<section class="slide-tint" data-label="07 7.3 · 추천 라벨 3개">
+  <div class="slide-chrome-top">
+    <span class="ch">7.3 지금 할 일 — 추천 3개</span>
+    <span class="brand">08 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 1 / 4 · 지금 할 일</span>
+      <h2 class="h2" style="margin-top: 20px;">3개 Label — 빨강 · 파랑 · 노랑.</h2>
+    </div>
+    <div class="label-grid" style="align-self: start;">
+      <div class="label-card">
+        <span class="preview" style="background: #d73a4a;">priority:high</span>
+        <div class="hex">#d73a4a</div>
+        <p class="desc">이번 주 안에 끝낼 것</p>
+      </div>
+      <div class="label-card">
+        <span class="preview" style="background: #0075ca;">area:study</span>
+        <div class="hex">#0075ca</div>
+        <p class="desc">학습 관련 모든 항목</p>
+      </div>
+      <div class="label-card">
+        <span class="preview" style="background: #fbca04; color: #2c2204;">status:in-progress</span>
+        <div class="hex">#fbca04</div>
+        <p class="desc">현재 진행 중인 일</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top: 0; align-self: start; max-width: 1500px;">
+      각 Issue 우측 패널 → <strong>Labels</strong> → 해당 Label 체크. Issue 1번(토익) · 5번(GPA)에는 3개 모두, 2·3번은 area:study, 4번은 priority:high.
+    </div>
+  </div>
+</section>
+
+<!-- 9. 7.3 Issue list with labels -->
+<section class="slide-white" data-label="08 7.3 · 라벨 적용">
+  <div class="slide-chrome-top">
+    <span class="ch">7.3 확인 — 라벨 적용 후</span>
+    <span class="brand">09 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Pack 3 / 4 · 잘 됐는지 확인</span>
+      <h2 class="h2" style="margin-top: 20px;">각 Issue 옆에 색깔 라벨이 표시 — 한눈에 분류.</h2>
+    </div>
+    <div class="issue-list" style="align-self: start;">
+      <div class="header"><span class="on">● 5 Open</span><span>○ 0 Closed</span><span style="margin-left: auto; font-family: 'JetBrains Mono'; font-size: 14px;">label:"area:study" is:open</span></div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">토익 LC 매일 30분 (2개월 챌린지)</div>
+          <div class="labels"><span class="label pr-high">priority:high</span><span class="label area-study">area:study</span><span class="label status-in">status:in-progress</span></div>
+        </div>
+        <span class="num">#1</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">원서 정리 — Atomic Habits</div>
+          <div class="labels"><span class="label area-study">area:study</span></div>
+        </div>
+        <span class="num">#2</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">포트폴리오 사이트 만들기 (9편 미리)</div>
+          <div class="labels"><span class="label area-study">area:study</span></div>
+        </div>
+        <span class="num">#3</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">졸업작품 후보 3개 brainstorm</div>
+          <div class="labels"><span class="label pr-high">priority:high</span></div>
+        </div>
+        <span class="num">#4</span>
+      </div>
+      <div class="issue-item">
+        <span class="ico">○</span>
+        <div class="body">
+          <div class="title">이번 학기 GPA 4.0 도전</div>
+          <div class="labels"><span class="label pr-high">priority:high</span><span class="label area-study">area:study</span><span class="label status-in">status:in-progress</span></div>
+        </div>
+        <span class="num">#5</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ 7.4 Project board ═══════ -->
+<section class="slide-section" data-label="09 7.4 · 보드">
+  <div class="slide-chrome-top">
+    <span class="ch">7.4 · Project board · 4분 ★</span>
+    <span class="brand">10 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+    <span class="pack-marker"><span class="dot"></span>Step 7.4 · 핵심</span>
+    <h1 class="deck-title" style="margin-top: 32px;">노션 Board / Trello 효과 — 무료.</h1>
+    <p class="lead" style="color: rgba(255,255,255,0.78); margin-top: 24px; max-width: 1500px; font-size: 32px;">Issue를 컬럼에 끌어다 놓아서 진행 상태를 한눈에. <strong style="color: var(--rm-gold-300);">github.com/&lt;username&gt; → Projects → New project → Board</strong></p>
+  </div>
+</section>
+
+<!-- 11. 7.4 Kanban board mock -->
+<section class="slide-tint" data-label="10 7.4 · Kanban board">
+  <div class="slide-chrome-top">
+    <span class="ch">7.4 보드 — 학습 PM 2026</span>
+    <span class="brand">11 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">Project board 예시</span>
+      <h2 class="h2" style="margin-top: 20px;">Issue를 드래그로 컬럼에 배치 — 한 화면에 모든 학습.</h2>
+    </div>
+    <div class="kanban" style="align-self: start;">
+      <div class="kanban-col">
+        <h4>📋 To Do <span class="count">3</span></h4>
+        <div class="kanban-card">
+          <div class="num">#2</div>
+          원서 정리 — Atomic Habits
+          <div class="lbls"><span class="label area-study">area:study</span></div>
+        </div>
+        <div class="kanban-card">
+          <div class="num">#3</div>
+          포트폴리오 사이트 만들기 (9편 미리)
+          <div class="lbls"><span class="label area-study">area:study</span></div>
+        </div>
+        <div class="kanban-card">
+          <div class="num">#4</div>
+          졸업작품 후보 3개 brainstorm
+          <div class="lbls"><span class="label pr-high">priority:high</span></div>
+        </div>
+      </div>
+      <div class="kanban-col" style="background: #fff8e0;">
+        <h4>⚡ In Progress <span class="count">2</span></h4>
+        <div class="kanban-card">
+          <div class="num">#1</div>
+          토익 LC 매일 30분 (2개월 챌린지)
+          <div class="lbls"><span class="label pr-high">priority:high</span><span class="label area-study">area:study</span></div>
+        </div>
+        <div class="kanban-card">
+          <div class="num">#5</div>
+          이번 학기 GPA 4.0 도전
+          <div class="lbls"><span class="label pr-high">priority:high</span><span class="label status-in">status:in-progress</span></div>
+        </div>
+      </div>
+      <div class="kanban-col" style="background: var(--rm-green-50); border-color: var(--rm-green-200);">
+        <h4>✓ Done <span class="count">0</span></h4>
+        <div style="font-size: 18px; color: var(--rm-text-light); font-style: italic; padding: 14px 0;">(아직 없음 — 곧 채워집니다)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. 7.5 Issue close + 보너스 -->
+<section class="slide-white" data-label="11 7.5 · Issue close">
+  <div class="slide-chrome-top">
+    <span class="ch">7.5 · Issue 1개 close · 1분</span>
+    <span class="brand">12 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="pack-marker"><span class="dot"></span>Step 7.5 · 시연용</span>
+      <h2 class="h2" style="margin-top: 20px;">작은 Issue 만들고 즉시 close — <em style="color: var(--rm-gold-700); font-style: normal;">‘내가 한 일은 사라지지 않는다’</em>의 증명.</h2>
+    </div>
+    <div class="col-2-tight">
+      <ol class="ord">
+        <li><strong>New issue</strong></li>
+        <li>제목: <span class="tag">7편 강의 따라하기</span></li>
+        <li>본문: <span class="tag">오늘 강의 끝까지 듣기</span></li>
+        <li>Submit → 페이지 하단 <strong>Close issue</strong></li>
+      </ol>
+      <div class="issue-list">
+        <div class="header"><span>● 5 Open</span><span class="on" style="color: #8250df;">● 1 Closed</span></div>
+        <div class="issue-item closed">
+          <span class="ico">✓</span>
+          <div class="body">
+            <div class="title" style="color: var(--rm-text-muted); text-decoration: line-through;">7편 강의 따라하기</div>
+            <div class="meta">closed just now · in 1 second</div>
+          </div>
+          <span class="num">#6</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. 보너스 — Issue 참조 -->
+<section class="slide-tint" data-label="12 보너스 · Issue 참조">
+  <div class="slide-chrome-top">
+    <span class="ch">보너스 · Issue 참조</span>
+    <span class="brand">13 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">보너스 — Issue끼리 연결</span>
+      <h2 class="h2" style="margin-top: 20px;">본문에 <code>#1</code>·<code>#3</code> 같은 번호 입력 → 자동 링크.</h2>
+    </div>
+    <div class="col-asymm-l" style="align-items: center;">
+      <div>
+        <p class="body" style="font-size: 28px; margin-bottom: 24px;">학습 계획을 <strong style="color: var(--rm-green-800);">트리 구조</strong>로 만들 수 있어요. 미래의 내가 봤을 때 어떤 Issue가 어떤 Issue의 준비 작업이었는지 한눈에.</p>
+        <div class="callout" style="font-size: 24px;">
+          1년 후 <strong>Closed 필터</strong> 보면 → 내가 1년 동안 끝낸 일 전체 목록 = <em style="color: var(--rm-gold-700);">면접 자기소개의 근거 자산.</em>
+        </div>
+      </div>
+      <div class="issue-body">
+        <div class="title-row">
+          <span class="gh-pill" style="font-size: 16px;">Open</span>
+          <span class="title">포트폴리오 사이트 준비 <span class="num">#7</span></span>
+        </div>
+        <p style="margin: 0; font-size: 20px; color: var(--rm-text-secondary); line-height: 1.6;">
+          이 Issue는 <a style="color: #0969da; font-weight: 600;">#3</a> (포트폴리오)의 <strong>준비 작업</strong>이에요.<br>
+          <a style="color: #0969da; font-weight: 600;">#2</a> 책 정리가 끝난 후 시작.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. Why students get value -->
+<section class="slide-section" data-label="13 학습 PM = 학생">
+  <div class="slide-chrome-top">
+    <span class="ch">학습 PM 마인드</span>
+    <span class="brand">14 / 15</span>
+  </div>
+  <div style="display: flex; flex-direction: column; justify-content: center; height: 100%; gap: 48px;">
+    <span class="eyebrow light">Today's mindset</span>
+    <div class="pull-quote" style="font-size: 64px; padding-left: 60px;">Issue는 개발자의 to-do가 아니라<br>내 인생의 <em style="color: var(--rm-gold-400); font-style: normal;">학습 계획표.</em></div>
+    <div class="col-3" style="max-width: 1500px;">
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">Issue</div>
+        <div style="color: #fff; font-size: 26px;">= 내 계획</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">Label</div>
+        <div style="color: #fff; font-size: 26px;">= 분류 (색깔)</div>
+      </div>
+      <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 28px;">
+        <div style="font-family: 'Geist', sans-serif; color: var(--rm-gold-400); font-size: 20px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px;">Project board</div>
+        <div style="color: #fff; font-size: 26px;">= 진행 현황</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15. Checklist + next -->
+<section class="slide-tint" data-label="14 체크리스트 + 다음">
+  <div class="slide-chrome-top">
+    <span class="ch">오늘 끝.</span>
+    <span class="brand">15 / 15</span>
+  </div>
+  <div style="display: grid; grid-template-rows: auto 1fr; gap: var(--gap-title); height: 100%;">
+    <div>
+      <span class="eyebrow">7편 체크리스트</span>
+      <h2 class="h2" style="margin-top: 20px;">노션 보드 + GitHub 잔디를 <em style="color: var(--rm-gold-700); font-style: normal;">동시에.</em></h2>
+    </div>
+    <div class="col-2-tight" style="align-items: start;">
+      <ul class="check-list">
+        <li><span class="box">✓</span>Issue 5개 생성 (학습·책·포트폴리오·졸업·GPA)</li>
+        <li><span class="box">✓</span>Label 3개 만들기 (priority·area·status)</li>
+        <li><span class="box">✓</span>Project board 생성 + To Do / Doing / Done</li>
+        <li><span class="box">✓</span>1개 Issue 완료 → close</li>
+      </ul>
+      <div class="card green" style="display: flex; gap: 24px; align-items: center; align-self: end;">
+        <div style="width: 80px; height: 80px; border-radius: 50%; background: var(--rm-green-700); color: #fff; font-family: 'Geist', sans-serif; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center;">▶</div>
+        <div>
+          <div style="font-size: 22px; color: var(--rm-gold-700); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">다음 영상</div>
+          <div style="font-size: 32px; font-weight: 700; color: var(--rm-green-900); margin-bottom: 4px;">08편 · 충돌 만들고 풀기</div>
+          <div style="font-size: 22px; color: var(--fg-2);">일부러 만들어 보면 평생 안 무서워져요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="shared/lecture-nav.js"></script>
+</body>
+</html>

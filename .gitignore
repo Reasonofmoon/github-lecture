@@ -1,0 +1,22 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Claude Code local settings (per-machine permission cache)
+.claude/
+
+# Node / build artifacts (not used today, but future-proof)
+node_modules/
+dist/
+.cache/
+
+# Logs
+*.log
+npm-debug.log*
